@@ -472,14 +472,29 @@ const SMITHING_MATERIALS = [
   { id: 'smithing_stone', bonus: SMITHING_STONE_BONUS_RATE },
 ];
 
-export function getCardUpgradeMaterial(player) {
+export function getCardUpgradeMaterials(player) {
+  const available = [];
   for (const material of SMITHING_MATERIALS) {
+    let location = null;
+    let count = 0;
     for (const source of ['stash', 'items']) {
-      const index = player[source]?.indexOf(material.id) ?? -1;
-      if (index >= 0) return { ...material, source, index };
+      const items = player[source] ?? [];
+      const index = items.indexOf(material.id);
+      if (index < 0) continue;
+      location ??= { source, index };
+      count += items.filter(id => id === material.id).length;
     }
+    if (location) available.push({ ...material, ...location, count });
   }
-  return null;
+  return available;
+}
+
+export function getCardUpgradeMaterial(player, id) {
+  const available = getCardUpgradeMaterials(player);
+  const material = id === undefined ? available[0] : available.find(item => item.id === id);
+  if (!material) return null;
+  const { bonus, source, index } = material;
+  return { id: material.id, bonus, source, index };
 }
 
 export function getCardUpgradeSuccessRate(currentLevel = 0, useStone = false, bonus = SMITHING_STONE_BONUS_RATE, wordOrRarity = 'common') {
@@ -4511,9 +4526,12 @@ export function upgradeWordCard(original, wordId, mode = 'stat', options = {}) {
   if (p.gold < goldCost) {
     throw new Error(`ทองไม่พอสำหรับการตีบวก · ต้องใช้ ${goldCost} ทอง (มีอยู่ ${p.gold} ทอง)`);
   }
+  const material = options.materialId === null ? null : getCardUpgradeMaterial(p, options.materialId);
+  if (options.materialId !== undefined && options.materialId !== null && !material) {
+    throw new Error('ไม่มีไอเทมช่วยตีบวกที่เลือกแล้ว');
+  }
   p.gold -= goldCost;
 
-  const material = getCardUpgradeMaterial(p);
   const usedStone = Boolean(material);
   if (material) {
     p[material.source].splice(material.index, 1);

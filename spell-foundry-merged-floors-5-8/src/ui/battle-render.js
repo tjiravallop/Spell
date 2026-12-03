@@ -26,8 +26,6 @@ import {
   firstClimaxTurn,
   enemyClimaxBonus,
   getFloorInfo,
-  getFloorStartRoom,
-  isSanctuaryFloorUnlocked,
   isSanctuaryUnlocked,
   isSanctuary9Unlocked,
   isSanctuaryPost10Unlocked,
@@ -40,6 +38,7 @@ import {
 } from '../run.js';
 import { estimateWordCost } from '../combat.js';
 import { icon } from '../icons.js';
+import { renderTowerMap } from './tower-map.js';
 import { RIFT_EXPOSED_BONUS, isRiftBossExposed } from '../upper-tower.js';
 import { MIDDLE_ENEMIES } from '../middle-tower.js';
 import { getBattleStory } from '../story.js';
@@ -57,35 +56,10 @@ import {
   playingCardFace,
 } from './dom.js';
 import { renderPlayerHp, renderPlayerMana } from './battle-fx.js';
-import { createArcaneCardRenderer, CARD_ICON_PATHS } from './arcane-card-renderer.mjs';
-import { resolveSummonArt, drawSummonArt } from '../summon-art.js';
-import { prepareSummonIdlePose } from '../summon-idle-v2.js';
+import { getArcaneCardRenderer } from './card-art.js';
 
-let arcaneCardRenderer;
 let arcaneCardFrame = 0;
 let lastArcaneCardFrame = 0;
-function getArcaneCardRenderer() {
-  if (arcaneCardRenderer || typeof document === 'undefined') return arcaneCardRenderer;
-  const artOptions = Object.fromEntries(CREATURE_WORDS.map(id => [`${id}V2`, true]));
-  arcaneCardRenderer = createArcaneCardRenderer({
-    words: WORDS,
-    creatures: CREATURE_WORDS,
-    getArt: id => resolveSummonArt(id, artOptions),
-    drawArt: drawSummonArt,
-    accent: id => {
-      const sample = document.createElement('span');
-      sample.className = `word-${id}`;
-      document.body.append(sample);
-      const color = getComputedStyle(sample).color;
-      sample.remove();
-      return color;
-    },
-    paths: CARD_ICON_PATHS,
-    prepareIdle: args => prepareSummonIdlePose(args),
-  });
-  return arcaneCardRenderer;
-}
-
 function drawArcaneCards(motion = true) {
   const renderer = getArcaneCardRenderer();
   if (!renderer) return;
@@ -149,118 +123,7 @@ export function renderTurnLabel(state) {
 }
 
 export function renderRoomTrack(state, busy) {
-  const trackEl = $('room-track');
-  if (!trackEl || !state) return;
-  const cleared = state.clearedRooms ?? [];
-  const rewardedBosses = state.rewardedBossRooms ?? [];
-  const highest = Math.max(state.highestRoom ?? 0, state.room);
-  const activeFloorInfo = state.phase === 'battle' ? getFloorInfo(state.room, state.rooms.length) : null;
-  const currentSanctuaryFloor = state.phase === 'sanctuary' ? (state.sanctuaryFloor ?? 4) : null;
-
-  const renderFloorCluster = floorNum => {
-    const startIdx = getFloorStartRoom(floorNum);
-    const roomCount = getFloorInfo(startIdx, state.rooms.length).perFloor;
-    const nodes = Array.from({ length: roomCount }, (_, subOffset) => {
-      const idx = startIdx + subOffset;
-      if (idx >= state.rooms.length) return '';
-      const info = getFloorInfo(idx, state.rooms.length);
-      const isCurrent = state.phase === 'battle' && idx === state.room;
-      const isCleared = cleared.includes(idx);
-      const isUnlocked = idx <= highest || isCleared;
-      const stateCls = isCurrent ? 'current' : isCleared ? 'done' : isUnlocked ? 'unlocked' : 'locked';
-      const nodeLabel = info.isBoss ? `บอส ${floorNum}★` : info.code;
-      const roomName = info.title;
-      const alreadyGotBossCard = rewardedBosses.includes(idx);
-      const titleText = isCleared
-        ? `${roomName} · ผ่านแล้ว (คลิกเพื่อวนกลับไปซ้ำ: ทอง/EXP เหลือ 20%${info.isBoss ? ' · บอสไม่ดรอปการ์ดคำซ้ำ' : ''})`
-        : isCurrent
-          ? `ตำแหน่งปัจจุบัน: ${roomName}`
-          : isUnlocked
-            ? `${roomName} · คลิกเพื่อเดินทางไปห้องนี้${info.isBoss && alreadyGotBossCard ? ' (รับการ์ดแล้ว · ดรอปทอง/EXP)' : ''}`
-            : `${roomName} · ต้องผ่านห้องก่อนหน้าเพื่อปลดล็อก`;
-      return `<button type="button" class="room-node ${stateCls} ${info.isBoss ? 'boss-node' : ''}" data-revisit-room="${idx}" ${!isUnlocked || busy ? 'disabled' : ''} ${isCurrent ? 'aria-current="step"' : ''} title="${titleText}" aria-label="${titleText}"><span class="room-code">${nodeLabel}</span>${isCleared && !isCurrent ? '<i class="room-check">✓</i>' : ''}</button>`;
-    }).join('');
-    return `<div class="floor-cluster ${activeFloorInfo?.floor === floorNum ? 'active-floor' : ''}"><span class="floor-cluster-label">ชั้น ${floorNum}${roomCount > 1 ? ` <small>(${roomCount - 1} ย่อย+1 บอส)</small>` : ''}</span><div class="floor-cluster-nodes">${nodes}</div></div>`;
-  };
-
-  const renderSanctuaryCluster = (floorKey, shortLabel, lockedLabel, unlocked, titleUnlocked, titleLocked, clusterTitle, clusterSub) => {
-    const cls = currentSanctuaryFloor === floorKey ? 'current' : unlocked ? 'unlocked' : 'locked';
-    const title = unlocked ? titleUnlocked : titleLocked;
-    const label = unlocked ? shortLabel : lockedLabel;
-    return `<div class="floor-cluster sanctuary-cluster ${currentSanctuaryFloor === floorKey ? 'active-floor' : ''}"><span class="floor-cluster-label">${clusterTitle} <small>(${clusterSub})</small></span><div class="floor-cluster-nodes"><button type="button" class="room-node sanctuary-node ${cls}" data-enter-sanctuary="${floorKey}" ${!unlocked || busy ? 'disabled' : ''} title="${title}" aria-label="${title}">${label}</button></div></div>`;
-  };
-
-  const zoneParts = [];
-  const totalZones = Math.ceil(state.rooms.length / 25);
-  for (let d = 0; d < totalZones; d++) {
-    const baseFloor = d * 10;
-    // 1-4
-    for (let f = 1; f <= 4; f++) {
-      const floorNum = baseFloor + f;
-      const startIdx = getFloorStartRoom(floorNum);
-      if (startIdx < state.rooms.length) zoneParts.push(renderFloorCluster(floorNum));
-    }
-    // Mid sanctuary: baseFloor + 5
-    const midSanct = baseFloor + 5;
-    const midBoundary = d * 25 + 11;
-    if (midBoundary < state.rooms.length) {
-      const unlocked = isSanctuaryFloorUnlocked(state, midSanct);
-      zoneParts.push(renderSanctuaryCluster(
-        midSanct,
-        `🏕 ชั้นพัก ${midSanct}`,
-        `🔒 ชั้น ${midSanct} (ผ่าน ${baseFloor + 1}–${baseFloor + 4})`,
-        unlocked,
-        `เดินทางไปชั้นที่ ${midSanct}: ชั้นพักจอมเวท & ร้านค้าเวทมนตร์ (แพ้ในชั้น ${baseFloor + 6}–${baseFloor + 9} จะร่วงกลับมาพักที่นี่)`,
-        `🔒 ชั้นที่ ${midSanct} (ชั้นพัก) · ต้องผ่านด่านชั้น ${baseFloor + 1}–${baseFloor + 4} ให้ครบก่อนจึงจะเข้าได้`,
-        `ชั้น ${midSanct}`,
-        'ชั้นพัก',
-      ));
-    }
-    // 6-9
-    for (let f = 6; f <= 9; f++) {
-      const floorNum = baseFloor + f;
-      const startIdx = getFloorStartRoom(floorNum);
-      if (startIdx < state.rooms.length) zoneParts.push(renderFloorCluster(floorNum));
-    }
-    // Pre-boss sanctuary: `pre${baseFloor + 10}`
-    const bossFloor = baseFloor + 10;
-    const preBossKey = `pre${bossFloor}`;
-    const preBoundary = d * 25 + 23;
-    if (preBoundary < state.rooms.length) {
-      const unlocked = isSanctuaryFloorUnlocked(state, preBossKey);
-      zoneParts.push(renderSanctuaryCluster(
-        preBossKey,
-        `🏕 จุดพักก่อนบอส ${bossFloor}`,
-        `🔒 พักก่อนบอส ${bossFloor}`,
-        unlocked,
-        `เดินทางไปจุดพักก่อนท้าทายบอสใหญ่ชั้น ${bossFloor} (แพ้บอสจะร่วงกลับมาพักที่นี่)`,
-        `🔒 จุดพักก่อนบอสใหญ่ชั้น ${bossFloor} · ต้องผ่านด่านชั้น ${baseFloor + 6}–${baseFloor + 9} ให้สำเร็จก่อน`,
-        `ก่อนบอส ${bossFloor}`,
-        'จุดพัก',
-      ));
-    }
-    // Major Boss Floor: bossFloor
-    const bossRoom = d * 25 + 24;
-    if (bossRoom < state.rooms.length) {
-      zoneParts.push(renderFloorCluster(bossFloor));
-    }
-    // Post-boss sanctuary: `post${bossFloor}`
-    if (bossRoom < state.rooms.length) {
-      const postBossKey = `post${bossFloor}`;
-      const unlocked = isSanctuaryFloorUnlocked(state, postBossKey);
-      zoneParts.push(renderSanctuaryCluster(
-        postBossKey,
-        `🏕 พักหลังบอส ${bossFloor}`,
-        `🔒 พักหลังบอส ${bossFloor}`,
-        unlocked,
-        `จุดพักพิเศษหลังพิชิตบอสใหญ่ชั้น ${bossFloor}`,
-        `🔒 จุดพักหลังบอส ${bossFloor} · ต้องพิชิตบอสใหญ่ชั้น ${bossFloor} เพื่อเปิดจุดพักนี้`,
-        `หลังบอส ${bossFloor}`,
-        'จุดพักพิเศษ',
-      ));
-    }
-  }
-  trackEl.innerHTML = zoneParts.join('');
+  if (!$('tools-map')?.hidden) renderTowerMap($('room-track'), state, busy);
 }
 
 export function updateInventoryNavBadge(state) {
@@ -315,7 +178,7 @@ export function syncRpgResourceBar(ctx, levelUpRewards, nextExpForLevel) {
     $('gold-value').dataset.gold = String(p.gold);
   }
   if ($('sanctuary-shop-gold')) {
-    $('sanctuary-shop-gold').textContent = `💰 ${p.gold} ทอง`;
+    $('sanctuary-shop-gold').textContent = `${p.gold} ทอง`;
     $('sanctuary-shop-gold').dataset.gold = String(p.gold);
   }
   if ($('sanctuary-forge-gold')) {

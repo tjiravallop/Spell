@@ -22,3 +22,32 @@ export const ETERNITY_OVERLORD_V2_DEF = Object.freeze({grid:ETERNITY_OVERLORD_V2
   return {partStates:p,effects:[]};
  }});
 export const ETERNITY_OVERLORD_V2_SIZE = Object.freeze({defaultTier:"large",defaultHeight:128,tiers:{standard:112,large:128,grand:136},offset:{x:0,baseline:-6},layer:"rear",bodyBox:{minX:65,maxX:120,minY:27,maxY:156},anchors:{head:{x:86,y:35},chest:{x:83,y:54},weapon:{x:33,y:31},bodyCenter:{x:87,y:94}}});
+
+// The tower avatar shares the crown, staff and profile of the final boss.
+export const ETERNITY_AVATAR_V2_DEF = Object.freeze({
+  grid: ETERNITY_OVERLORD_V2_GRID,
+  materials: ETERNITY_OVERLORD_V2_MATERIALS,
+  parts: {
+    rearHalo: PARTS.rearHalo,
+    mainBody: { ...PARTS.mainBody, frames: [PARTS.mainBody.frames[0]] },
+    staffGalaxy: PARTS.staffGalaxy,
+    chestCore: PARTS.chestCore,
+  },
+  animate({ frame = 0, now = 0, pose = 'idle', progress = 0, reducedMotion = false } = {}) {
+    if (pose === 'dead') return { partStates: { hideParts: true } };
+    const tick = reducedMotion ? 0 : Math.floor((now || frame * 170) / 140);
+    const contact = reducedMotion ? 0 : Math.sin(Math.PI * progress);
+    const dx = Math.round(contact * (pose === 'attack' ? -5 : pose === 'hurt' ? 3 : 0));
+    return {
+      materialOverrides: { eternityMaterial00: '#f3f4ff', eternityMaterial01: '#e3eaf7', eternityMaterial02: '#ccd9eb' },
+      partStates: {
+        rearHalo: { frame: tick, dx },
+        mainBody: { dx },
+        staffGalaxy: { frame: tick, dx },
+        chestCore: { frame: tick, dx, overrides: {
+          chestDeep: '#131d3b', chestMid: '#35477a', chestBright: '#92b7f2', chestStar: '#eaf8ff',
+        } },
+      },
+    };
+  },
+});

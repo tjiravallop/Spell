@@ -15,8 +15,8 @@ import { mapSummonIdleMark, prepareSummonIdlePose } from './summon-idle-v2.js';
 import { drawSummonReactionFx, mapSummonReactionMark, prepareSummonReactionPose, summonReactionKind } from './summon-reaction-v2.js';
 import { drawSummonCombatV2 } from './summon-combat-v2.js';
 import { drawPlayerV2 } from './player-art-v2.js';
-import { ENEMY_ART_V2, ENEMY_ID_RENAMES, drawEnemyV2 } from './enemy-art-v2.js';
-import { drawBossArt, evaluateBossAnimation, resolveBossArt, resolveContextBossArt as resolveSharedContextBossArt } from './boss-art-v2.js';
+import { drawEnemyV2, getEnemyV2Profile, getEnemyV2Ward } from './enemy-art-v2.js';
+import { drawBossArt, ETERNITY_AVATAR_ART, evaluateBossAnimation, isEternityAvatarRoom, resolveBossArt, resolveContextBossArt as resolveSharedContextBossArt } from './boss-art-v2.js';
 import { drawCthulhuConductivity } from './boss-art/cthulhu-conductivity-vfx.js';
 import { drawAbyssalTsunami } from './boss-art/abyssal-tsunami-v3.js';
 import { PALETTE as RIFT_PALETTE, drawAbyssalArrivalPulse, drawAbyssalRift, revealState } from './boss-art/abyssal-rift-v2.js';
@@ -30,20 +30,17 @@ import { drawEternitySupernova } from './boss-art/eternity-supernova-vfx.js';
 import { drawEternityRebirth, prepareRebirthSnapshot, rebirthProgressFromElapsed, rebirthStage, reserveRebirthTimeline } from './boss-art/eternity-rebirth-vfx.js';
 import { getBossVisualBounds, resolveBossLayer, resolveBossOffset, resolveBossScale } from './boss-sizes.js';
 
-function resolveEnemyV2Profile(kind) {
-  if (!kind) return null;
-  if (kind === 'chaos_weaver') return ENEMY_ART_V2.cosmic_silk_oracle ?? null;
-  if (kind === 'council_zenith_templar') return ENEMY_ART_V2.astral_vanguard ?? null;
-  const canonical = Object.hasOwn(ENEMY_ID_RENAMES, kind) ? ENEMY_ID_RENAMES[kind] : kind;
-  return Object.hasOwn(ENEMY_ART_V2, canonical) ? ENEMY_ART_V2[canonical] : null;
-}
-
 function isFloor100BossRoomV2(state, bossVisuals) {
   return Boolean(state?.room === FLOOR100_BOSS_ROOM && !state?.rift && bossVisuals?.v2);
 }
 
 function resolveContextBossArt(kind, state, bossVisuals) {
   return resolveSharedContextBossArt(kind, state, bossVisuals, FLOOR100_BOSS_ROOM);
+}
+
+function resolveCanvasBossArt(kind, state, bossVisuals) {
+  if (kind === 'eternity_overlord' && isEternityAvatarRoom(state, bossVisuals)) return ETERNITY_AVATAR_ART;
+  return resolveContextBossArt(kind, state, bossVisuals);
 }
 
 export const PALETTE = ['#10191b', '#172326', '#203033', '#2b3d3c', '#3b4b46', '#536454', '#718063', '#9da77c', '#cbd5a1', '#eff0c4', '#332d2b', '#514036', '#765740', '#a57a50', '#d3aa6b', '#efd19a', '#4d3036', '#7b464c', '#b46c67', '#e29d83', '#3d374e', '#60516f', '#907ba6', '#bca5d2', '#335250', '#53857b', '#8bb7a0', '#b7d9bd', '#7e512e', '#b98745', '#e4b659', '#f5db87'];
@@ -749,6 +746,11 @@ export class Battlefield {
     if (this.state?.room === FLOOR80_BOSS_ROOM && enemy?.kind === 'abyssal_cthulhu' && resolveBossArt('abyssal_cthulhu', this.bossVisuals)) {
       return 216;
     }
+    if (isEternityAvatarRoom(this.state, this.bossVisuals)) {
+      // Keep the avatar and its two escorts legible as separate targets.
+      if (this.state.enemies.length === 1 && slot === 0) return 206;
+      return [145, 201, 254, 266, 277][slot] ?? (126 + slot * 41);
+    }
     if (this.state?.room >= FLOOR21_START_ROOM) return 126 + slot * 41;
     if (LARGE_BOSS_KINDS.has(enemy.kind)) return 235 + slot * 10;
     return this.state?.enemies.length === 1 ? 216 + slot * 17 : 149 + slot * 33;
@@ -964,9 +966,10 @@ export class Battlefield {
     return { width: img.width, height: img.height, data: img.data, x: 0, y: 0 };
   }
   getEnemyVisualMetrics(enemy, x, baseline = 146, bob = 0) {
-    const bossV2 = enemy ? resolveContextBossArt(enemy.kind, this.state, this.bossVisuals) : null;
+    const bossV2 = enemy ? resolveCanvasBossArt(enemy.kind, this.state, this.bossVisuals) : null;
     if (!bossV2) return null;
-    return getBossVisualBounds(enemy.kind, x, baseline, bob, bossV2, this.bossVisuals);
+    const artKind = bossV2 === ETERNITY_AVATAR_ART ? 'eternity_avatar' : enemy.kind;
+    return getBossVisualBounds(artKind, x, baseline, bob, bossV2, this.bossVisuals);
   }
   hitTest(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect();
@@ -987,7 +990,7 @@ export class Battlefield {
       if (metrics) {
         if (x >= metrics.left && x <= metrics.right && y >= metrics.top && y <= metrics.bottom) return enemy.id;
       } else {
-        const v2Profile = this.enemyArtV2 ? resolveEnemyV2Profile(enemy.kind) : null;
+        const v2Profile = this.enemyArtV2 ? getEnemyV2Profile(enemy.kind) : null;
         const minY = v2Profile ? Math.min(70, 146 - v2Profile.height - 4) : 70;
         const halfW = LARGE_BOSS_KINDS.has(enemy.kind) || ['elite', 'sentinel'].includes(enemy.kind) ? 30 : 23;
         if (y >= minY && y <= 153 && Math.abs(positions[i] - x) < halfW) {
@@ -1041,7 +1044,7 @@ export class Battlefield {
     const originalKind = kind;
     kind = Object.hasOwn(middleSprites, kind) ? kind : (ENEMIES[kind]?.sprite ?? kind);
     const scale = boss ? 2 : 1;
-    const bossV2 = resolveContextBossArt(originalKind, this.state, this.bossVisuals);
+    const bossV2 = resolveCanvasBossArt(originalKind, this.state, this.bossVisuals);
     const suppressBob = Boolean(bossV2 && this.isFloor90NetherActor(originalKind));
     const bob = (this.settings.reducedMotion || suppressBob) ? 0 : [0, -1, 0, 1][frame % 4];
     const baseY = baseline - (boss ? 64 : 32) + bob;
@@ -1060,8 +1063,9 @@ export class Battlefield {
     }
     if (bossV2) {
       const bounds = bossV2.opaqueBounds;
-      const v2Scale = resolveBossScale(originalKind, bossV2, this.bossVisuals);
-      const offset = resolveBossOffset(originalKind, this.bossVisuals);
+      const artKind = bossV2 === ETERNITY_AVATAR_ART ? 'eternity_avatar' : originalKind;
+      const v2Scale = resolveBossScale(artKind, bossV2, this.bossVisuals);
+      const offset = resolveBossOffset(artKind, this.bossVisuals);
       const centerX = (bounds.minX + bounds.maxX + 1) / 2;
       const v2Left = Math.round(x + offset.x - centerX * v2Scale);
       const v2Top = Math.round(baseline + bob + offset.baseline - (bounds.maxY + 1) * v2Scale);
@@ -2067,7 +2071,7 @@ export class Battlefield {
         g.restore();
       }
 
-      const bossV2Art = !gone && v2Metrics ? resolveContextBossArt(enemy.kind, this.state, this.bossVisuals) : null;
+      const bossV2Art = !gone && v2Metrics ? resolveCanvasBossArt(enemy.kind, this.state, this.bossVisuals) : null;
       const bossGrounded = Boolean(enemy.groundedUntil >= (this.state?.turn ?? 0));
       const bossReflecting = Boolean(event?.type === 'storm-static' && event.source === enemy.id);
       const bossSupporting = Boolean(
@@ -2227,11 +2231,16 @@ export class Battlefield {
         const bossArt = enemy.kind === 'elite' && this.spriteArt.elite?.complete && this.spriteArt.elite.naturalWidth
           ? spriteFrame('elite', pose, frame, artProgress, this.settings.reducedMotion) : null;
         const wardX = v2Metrics ? v2Metrics.ward.centerX : bossArt ? Math.round(spriteX - bossArt.pivot[0] + bossArt.wardCenter[0]) : x;
-        const v2Profile = !v2Metrics && !bossArt && this.enemyArtV2 ? resolveEnemyV2Profile(enemy.kind) : null;
-        const top = v2Metrics ? Math.max(6, v2Metrics.ward.top - 4) : bossArt ? Math.round(146 - bossArt.pivot[1] + bossArt.wardCenter[1] - 30) : v2Profile ? Math.min(isLargeBoss ? 74 : 103, Math.max(6, 146 - v2Profile.height - 6)) : isLargeBoss ? 74 : 103;
-        const width = v2Metrics ? v2Metrics.ward.width : this.enemyWardWidth(enemy);
+        const v2Profile = !v2Metrics && !bossArt && this.enemyArtV2 ? getEnemyV2Profile(enemy.kind) : null;
+        const fittedWard = v2Profile ? getEnemyV2Ward(enemy.kind) : null;
+        const top = fittedWard ? 146 - fittedWard.height
+          : v2Metrics ? Math.max(6, v2Metrics.ward.top - 4)
+          : bossArt ? Math.round(146 - bossArt.pivot[1] + bossArt.wardCenter[1] - 30)
+          : v2Profile ? Math.min(isLargeBoss ? 74 : 103, Math.max(6, 146 - v2Profile.height - 6))
+          : isLargeBoss ? 74 : 103;
+        const width = fittedWard?.width ?? (v2Metrics ? v2Metrics.ward.width : this.enemyWardWidth(enemy));
         const remaining = wardHit ? wardHitRemaining : ward;
-        if (remaining) this.drawEnemyWard(wardX, top, width, remaining);
+        if (remaining) this.drawEnemyWard(wardX, top, width, remaining, Boolean(fittedWard));
         if (wardHit) {
           if (!this.settings.reducedMotion) this.drawWardImpact(wardX, top, width, wardBroke, wardProgress);
           const label = event.type === 'dispel' ? `สลายม่าน −${event.amount} ชั้น` : wardLabel(remaining);
@@ -5304,20 +5313,22 @@ export class Battlefield {
   }
 
   enemyWardWidth(enemy) {
+    const fittedWard = this.enemyArtV2 && getEnemyV2Ward(enemy?.kind);
+    if (fittedWard) return fittedWard.width;
     if (enemy?.kind === 'elite') return 50;
     return LARGE_BOSS_KINDS.has(enemy?.kind) ? 58 : 42;
   }
 
-  drawEnemyWard(x, top, width, layers) {
+  drawEnemyWard(x, top, width, layers, outlineOnly = false) {
     const g = this.ctx;
     const pal = ELEMENT_IMPACT.ward;
-    this.barrier(x, top, width, pal.primary, false, 'ward');
+    this.barrier(x, top, width, pal.primary, false, 'ward', 0, 1, outlineOnly);
     for (let i = 0; i < layers; i++) {
       const px = x + (i - (layers - 1) / 2) * 7;
       this.pixelDiamond(px, 150, 2, pal.secondary, pal.rim);
     }
     g.fillStyle = pal.rim;
-    g.fillRect(Math.round(x - width / 2) + 2, 118, 2, 5);
+    g.fillRect(Math.round(x - width / 2) + 2, outlineOnly ? Math.round(top + (148 - top) * 0.55) : 118, 2, 5);
   }
 
   drawWardImpact(x, top, width, broke, progress) {

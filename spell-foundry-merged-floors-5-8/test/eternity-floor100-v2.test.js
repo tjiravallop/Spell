@@ -96,6 +96,17 @@ describe('Floor 100 Ultimate Final Boss V2 integration', () => {
     assert.equal(bf.resolveContextBossArt('cosmic_silk_oracle'), null);
     assert.equal(bf.resolveContextBossArt('astral_vanguard'), null);
 
+    for (const room of [239, 242, 245, 248]) {
+      const avatar = createEnemy('eternity_overlord', 0, room);
+      bf.state = { room, rift: null, enemies: [avatar] };
+      assert.equal(bf.resolveContextBossArt(avatar.kind), null);
+      const metrics = bf.getEnemyVisualMetrics(avatar, bf.enemyX(avatar));
+      assert.equal(metrics.height, 82);
+      assert.ok(metrics.top >= 0 && metrics.right <= 320);
+      bf.state.rift = { type: 'card', tier: 100 };
+      assert.equal(bf.getEnemyVisualMetrics(avatar, 206), null);
+    }
+
     bf.state = makeFloor100State();
     assert.deepEqual(bf.state.enemies.map(e => e.kind), ['eternity_overlord', 'council_zenith_templar', 'aeon_oracle', 'chaos_weaver']);
     assert.ok(bf.resolveContextBossArt('aeon_oracle'));
@@ -302,7 +313,7 @@ describe('Floor 100 Ultimate Final Boss V2 integration', () => {
       assert.match(nodes['enemy-list'].innerHTML, /enemy-kind-astral_vanguard/);
       assert.match(nodes['enemy-list'].innerHTML, /enemy-kind-aeon_oracle/);
 
-      // Room 242 (intermediate Floor 97-3): eternity_overlord avatar must stay in #enemy-list when V2 art is suppressed
+      // Room 242 (Floor 97-3): avatar V2 keeps the normal enemy HUD.
       const s242 = {
         ...s240,
         room: 242,

@@ -231,9 +231,21 @@ export const BOSS_SIZE_V2 = Object.freeze({
   chaos_weaver: CHAOS_WEAVER_SIZE,
 });
 
+const ETERNITY_AVATAR_SIZE = Object.freeze({
+  ...ETERNITY_OVERLORD_V2_SIZE,
+  defaultHeight: 82,
+  defaultTier: 'standard',
+  tiers: { standard: 82, large: 90, grand: 96 },
+  offset: { x: 0, baseline: 0 },
+});
+
+function getBossSize(kind) {
+  return kind === 'eternity_avatar' ? ETERNITY_AVATAR_SIZE : BOSS_SIZE_V2[kind];
+}
+
 export function resolveBossTargetHeight(kind, { sizeTier = null, customHeight = null } = {}) {
   if (Number.isFinite(customHeight) && customHeight > 0) return customHeight;
-  const spec = BOSS_SIZE_V2[kind];
+  const spec = getBossSize(kind);
   if (sizeTier) {
     if (spec?.tiers && Object.hasOwn(spec.tiers, sizeTier)) return spec.tiers[sizeTier];
     if (Object.hasOwn(BOSS_SIZE_TIERS, sizeTier)) return BOSS_SIZE_TIERS[sizeTier];
@@ -253,7 +265,7 @@ export function resolveBossScale(kind, art, options = {}) {
 }
 
 export function resolveBossOffset(kind, { offsetX = 0, offsetY = 0 } = {}) {
-  const base = BOSS_SIZE_V2[kind]?.offset ?? { x: 0, baseline: 0 };
+  const base = getBossSize(kind)?.offset ?? { x: 0, baseline: 0 };
   return {
     x: base.x + (Number.isFinite(offsetX) ? offsetX : 0),
     baseline: base.baseline + (Number.isFinite(offsetY) ? offsetY : 0),
@@ -264,7 +276,7 @@ export function resolveBossLayer(kind, bossVisuals = null) {
   if (bossVisuals?.layer === 'rear' || bossVisuals?.layer === 'foreground') {
     return bossVisuals.layer;
   }
-  return BOSS_SIZE_V2[kind]?.layer ?? 'foreground';
+  return getBossSize(kind)?.layer ?? 'foreground';
 }
 
 export function getBossVisualBounds(kind, x, baseline, bob, art, bossVisuals = null) {
@@ -278,7 +290,7 @@ export function getBossVisualBounds(kind, x, baseline, bob, art, bossVisuals = n
   const width = Math.round(bounds.width * scale);
   const height = Math.round(bounds.height * scale);
 
-  const spec = BOSS_SIZE_V2[kind];
+  const spec = getBossSize(kind);
   const box = spec?.bodyBox ?? bodyBounds;
   const wardLeft = Math.round(left + box.minX * scale);
   const wardRight = Math.round(left + (box.maxX + 1) * scale);

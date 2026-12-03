@@ -1,4 +1,9 @@
 // E9 R10: hand-authored indexed pixel shapes. No image assets or dependencies.
+import { art as towerEarlyArt, profiles as towerEarlyProfiles } from './enemy-v2-tower-early.js';
+import { art as towerMidArt, profiles as towerMidProfiles } from './enemy-v2-tower-mid.js';
+import { art as gearRiftEarlyArt, profiles as gearRiftEarlyProfiles } from './enemy-v2-gear-rift-early.js';
+import { art as gearRiftLateArt, profiles as gearRiftLateProfiles } from './enemy-v2-gear-rift-late.js';
+
 const INK='#15121e';
 const profiles={
  striker:{name:'อิมพ์หมึก',family:'imp',height:29,colors:['#33233f','#58365e','#81517e','#b784aa','#ffe2a1','#b89b70']},
@@ -59,6 +64,19 @@ aeon_oracle:{"name": "โหราจารย์แห่งกาลนิร�
 const ENEMY_ID_RENAMES=Object.freeze({zenith_templar:"astral_vanguard",chronos_keeper:"aeon_oracle"});
 const DRAW_ID_ALIASES=Object.freeze({zenith_templar:"astral_vanguard",chronos_keeper:"aeon_oracle",chaos_weaver:"cosmic_silk_oracle",council_zenith_templar:"astral_vanguard"});
 const ENEMY_ART_V2=Object.freeze(profiles);
+
+const additionalProfiles = { ...towerEarlyProfiles, ...towerMidProfiles, ...gearRiftEarlyProfiles, ...gearRiftLateProfiles };
+const additionalArt = { ...towerEarlyArt, ...towerMidArt, ...gearRiftEarlyArt, ...gearRiftLateArt };
+
+function canonicalDrawId(kind) {
+  return Object.hasOwn(DRAW_ID_ALIASES, kind) ? DRAW_ID_ALIASES[kind] : kind;
+}
+
+function getEnemyV2Profile(kind) {
+  const id = canonicalDrawId(kind);
+  if (Object.hasOwn(ENEMY_ART_V2, id)) return ENEMY_ART_V2[id];
+  return Object.hasOwn(additionalProfiles, id) ? additionalProfiles[id] : null;
+}
 const SLIME_VARIANTS=Object.freeze({"fire": ["#4a2330", "#9b3d39", "#e17035", "#ffb458", "#fff0a0", "#ffd275"], "ice": ["#243c59", "#3d759f", "#83c9df", "#d8f4ff", "#f9ffff", "#b2e3f9"], "lightning": ["#433545", "#81703a", "#c8a943", "#ffe77b", "#ffffc7", "#f2ce61"], "earth": ["#3d3028", "#72543a", "#b28551", "#e1bd86", "#ffe3a1", "#d5ac7a"], "water": ["#233954", "#31639a", "#4fa8d5", "#9ce7f1", "#e9ffff", "#8ed5f1"], "wind": ["#26483f", "#407c65", "#80bb92", "#b9efbc", "#f4ffd6", "#c1e6b4"], "magma": ["#3a232b", "#873c31", "#e16b33", "#ffbf67", "#fff0ac", "#ff9b56"], "hail": ["#375a85", "#6c97c4", "#a9d8eb", "#e6f7ff", "#fffefb", "#c1e9fa"], "plasma": ["#391d58", "#8335a6", "#c35be2", "#f1a0ef", "#fff0ff", "#eb8cff"]});
 const W=48,H=48,PX=24,PY=44;
 const cache=new Map();
@@ -67,15 +85,19 @@ function build(id,step,pose,variant){
  const finalTower=["cosmic_silk_oracle", "chaos_weaver", "astral_chimera", "primordial_avatar", "astral_vanguard", "aeon_oracle"].includes(id);
  const endgame=finalTower||["abyss_crawler", "hydra_serpent", "magma_tortoise", "cinder_drake", "gale_harpy", "cloud_elemental", "sand_stalker", "spark_wraith", "leviathan_tide", "storm_roc", "frost_crystal_golem", "blizzard_wolf", "venom_spore_beast", "crag_titan_sentinel", "glacial_hydra", "ancient_chitin_behemoth", "solar_sentinel", "radiant_phoenix", "dread_reaper", "void_devourer", "sun_archon"].includes(id);
  const refined71=finalTower||["frost_crystal_golem","blizzard_wolf","venom_spore_beast","crag_titan_sentinel","glacial_hydra","ancient_chitin_behemoth", "solar_sentinel", "radiant_phoenix", "dread_reaper", "void_devourer", "sun_archon"].includes(id);
- const density=refined71?3:endgame?2:(id==='gate_weaver'||id==='seam_warden')?1.5:1, W=48*density,H=48*density;
- const a=profiles[id], [s,m,l,h,e,t]=(id==='swarm'&&SLIME_VARIANTS[variant])||a.colors;const g=Array.from({length:H},()=>Array(W).fill(null));
+ const a = getEnemyV2Profile(id);
+ const density = a.density ?? (refined71 ? 3 : endgame ? 2 : (id === 'gate_weaver' || id === 'seam_warden') ? 1.5 : 1);
+ const W = 48 * density, H = 48 * density;
+ const [s,m,l,h,e,t]=(id==='swarm'&&SLIME_VARIANTS[variant])||a.colors;const g=Array.from({length:H},()=>Array(W).fill(null));
  const r=(c,x,y,w,hh)=>{if(density!==1){const x2=Math.round((x+w)*density),y2=Math.round((y+hh)*density);x=Math.round(x*density);y=Math.round(y*density);w=x2-x;hh=y2-y;}for(let j=y;j<y+hh;j++)for(let i=x;i<x+w;i++)if(g[j]&&i>=0&&i<W)g[j][i]=c;};
  const p=(c,...v)=>{if(density!==1)v=v.map(n=>n*density);for(let y=0;y<H;y++){let q=[];for(let i=0;i<v.length;i+=2){let j=(i+2)%v.length,x1=v[i],y1=v[i+1],x2=v[j],y2=v[j+1];if((y1>y+.5)!=(y2>y+.5))q.push(x1+(y+.5-y1)*(x2-x1)/(y2-y1));}q.sort((a,b)=>a-b);for(let i=0;i<q.length;i+=2)for(let x=Math.ceil(q[i]-.5);x<Math.ceil(q[i+1]-.5);x++)if(x>=0&&x<W)g[y][x]=c;}};
  const breath=pose==='idle'?step%3===1?1:0:0, atk=pose==='attack'?Math.round(Math.sin(step/8*Math.PI)*4):0, hurt=pose==='hurt'?Math.round(Math.sin(step/8*Math.PI)*2):0;
  const dy=breath+hurt;
  // E9 R9: authored 96px endgame masters. Coordinates are on a new native grid,
 // not upscaled R8 polygons. All local motion stays within a padded master.
-if(endgame){
+if (Object.hasOwn(additionalArt, id)) {
+  additionalArt[id]({ p, r, ink: INK, s, m, l, h, e, t, breath, atk, hurt, dy, pose, step });
+ } else if(endgame){
  const P=(c,...v)=>p(c,...v.map((z,i)=>(i%2?z:3+z*.94)/2)), R=(c,x,y,w,hh)=>r(c,(3+x*.94)/2,y/2,w*.94/2,hh/2);
  const K='#151522', D='#20232d', ivory='#fff0cf', gold='#d7aa63', bronze='#8b654a';
  const disk=(c,x,y,rad)=>{for(let j=-rad;j<=rad;j++){let w=Math.floor(Math.sqrt(rad*rad-j*j));R(c,x-w,y+j,w*2+1,1);}};
@@ -1060,29 +1082,33 @@ if(endgame){
   P(K,25,43,34,39,43,43,44,54,37,60,27,58,21,51);P(m,27,44,34,41,41,45,42,53,36,57,28,56,23,51);R(K,25,46,13,5);R(e,26,46,4,3);R(e,33,45,3,3);R(t,29,55,5,1);P(L,26,44,34,41,39,44,34,46,28,47);R(K,28,47,2,2);R(ivory,26,46,2,1);P(S,30,53,38,52,36,57,30,56);line(e,1,56,41,59,45,55,48,61,51);P(e,47,17,54,11,60,11,57,13,52,14,48,19);
  }
 }else if(id==='rift_runner'){
- // Rift raptor: hooked beak, swept wings, split tail, lightning crystal quills.
- let k=breath*2-atk, x=-Math.min(atk,1)+hurt, z=pose==='attack'?atk:breath;
- // far wing, trailing tail
- p(INK,23,24,25,14-k,34,5-k,43,2-k,41,10-k,36,21,30,29);
- p(s,25,23,27,15-k,35,7-k,41,4-k,38,13-k,33,22,29,26);
- p(m,28,20,30,14-k,39,7-k,35,15-k,31,22);p(l,32,12-k,38,7-k,35,13-k,32,16-k);
- p(INK,28,28,39,23,46,20,43,28,46,31,34,34,27,34);
- p(m,30,29,42,23,40,28,43,30,34,32);p(l,35,28,42,25,37,30);
- // body, talons tucked forward
- p(INK,15+x,22,23,18,32,21,35,27,30,33,24,35,24,40,18,42,15,40,18,34,12,31);
- p(s,17+x,23,23,20,31,23,33,27,28,32,22,33,20,39,17,40,19,34,14,30);
- p(m,16+x,24,23,21,29,23,28,28,21,32,15,29);p(l,18+x,24,23,22,27,24,22,27,17,27);r(h,20+x,24,3,1);
- p(t,18,35,21,34,20,39,17,40,16,39);r(e,17,38,2,1);
- // forward head and hooked beak
- p(INK,8+x,16+hurt,13+x,12+hurt,19+x,13+hurt,25+x,19,23+x,24,18+x,27,10+x,24,5+x,24,2+x,21,7+x,19);
- p(m,9+x,17+hurt,14+x,14+hurt,19+x,15+hurt,23+x,20,20+x,24,15+x,25,10+x,22);
- p(l,10+x,17+hurt,14+x,15+hurt,18+x,16+hurt,17+x,19+hurt,11+x,20+hurt);p(t,9+x,20,5+x,21,8+x,23,10+x,22);r(INK,9+x,18+hurt,5,3);r(e,10+x,18+hurt,3,1);
- p(INK,16+x,14+hurt,18+x,8+hurt,21+x,11+hurt,24+x,7+hurt,25+x,14+hurt,22+x,18+hurt);p(h,19+x,12+hurt,21+x,13+hurt,24+x,10+hurt,23+x,15+hurt,20+x,16+hurt);
- // near wing sweeps back; feathers separate rather than flat mass
- p(INK,23,24,28,19+z,37,14+z,46,11+z,43,19+z,40,22+z,42,25+z,34,29+z,35,32+z,26,34,21,30);
- p(s,24,25,29,21+z,37,16+z,43,14+z,40,20+z,37,23+z,39,25+z,32,28+z,33,30+z,26,32,23,29);
- p(m,25,24,31,21+z,42,15+z,38,21+z,32,24+z,28,29);p(l,28,24,32,21+z,38,18+z,35,22+z,30,25);p(h,32,21+z,38,18+z,36,20+z,32,23+z);
- p(l,28,29,34,25+z,39,24+z,35,27+z,30,30);r(e,30,26+z,1,1);r(t,25,29,2,1);
+  // Rift raptor: broad swept wing, a forked tail and a hooked beak.
+  const x = -Math.min(atk, 3) + hurt, lift = breath - Math.round(atk / 2);
+  // Far wing and tail stay in shadow behind the large near wing.
+  p(INK,22,24,24,13-lift,30,7-lift,36,4-lift,33,13-lift,29,22,26,28);
+  p(s,24,23,26,14-lift,31,8-lift,34,6-lift,31,14-lift,28,22,26,25);
+  p(m,25,20,27,13-lift,32,9-lift,29,16-lift,27,21);
+  p(INK,27,30,36,32,46,34,40,38,46,40,36,41,27,38);
+  p(s,29,32,37,34,44,35,38,38,43,40,36,39,29,37);
+  p(l,33,34,38,35,42,35,38,37,34,36);
+
+  p(INK,12+x,23,21,17,30,20,34,27,32,34,26,38,22,38,19,42,13,43,11,41,15,37,14,34,10+x,29);
+  p(m,14+x,24,21,19,29,22,32,27,30,33,25,36,21,36,18,40,14,41,17,37,16,33,12+x,29);
+  p(l,14+x,24,20,21,25,22,25,26,20,30,16,32,13+x,29);
+  p(t,17,36,20,35,19,39,16,41,13,41,14,39); r(e,15,39,2,1);
+
+  p(INK,23,25,27,19+lift,35,12+lift,45,8+lift,44,15+lift,42,20+lift,44,21+lift,38,26+lift,39,28+lift,32,31+lift,29,34,24,35,20,31);
+  p(m,24,26,29,20+lift,36,14+lift,43,10+lift,42,15+lift,39,21+lift,42,21+lift,36,25+lift,37,28+lift,31,29+lift,28,32,24,33,22,30);
+  p(l,25,26,30,20+lift,36,15+lift,42,11+lift,40,16+lift,34,21+lift,29,27);
+  p(h,28,23+lift,34,17+lift,40,13+lift,37,17+lift,31,21+lift);
+  p(s,26,31,33,25+lift,39,22+lift,35,26+lift,32,27+lift,29,31);
+  r(t,29,28+lift,2,1); r(e,34,19+lift,2,1);
+
+  p(INK,8+x,17,12+x,13,17+x,12,19+x,8,22+x,11,24+x,8,25+x,15,24+x,21,20+x,26,13+x,28,6+x,25,5+x,27,3+x,23,4+x,20);
+  p(m,9+x,18,13+x,15,19+x,14,20+x,11,22+x,14,24+x,11,23+x,20,19+x,24,14+x,26,8+x,24,6+x,22);
+  p(l,9+x,18,13+x,15,19+x,15,21+x,18,16+x,20,10+x,21);
+  p(t,5+x,21,10+x,21,11+x,23,7+x,23,5+x,25,4+x,23);
+  r(INK,9+x,19,7,3); r(e,10+x,19,4,1);
  }else if(id==='lattice_guard'){
  // Stone sentinel with angular lattice shield, turquoise energy locked within rock plates.
  let x=-atk,y=dy;
@@ -1293,14 +1319,35 @@ if(endgame){
  p(INK,22,31,25,34,19-atk,39,17-atk,44,9-atk,44,8-atk,41,15-atk,37);p(m,22,33,23,35,17-atk,40,16-atk,42,10-atk,42,11-atk,40);r(t,12-atk,41,3,1);
  p(INK,28,20,28,13,32,8,34,14,38,11,38,21);p(l,30,19,30,14,32,11,33,17,36,14,36,20);r(e,32,17,2,3);
  }else if(id==='aether_warden'){
- // Wind ward keeper: floating fabric and two open prismatic shield plates.
- let y=dy,x=-atk;
- p(INK,19,21+y,31,19+y,37,27+y,43,38+y,33,36+y,26,43+y,19,37+y,10,42+y,14,31+y);
- p(s,20,23+y,30,21+y,35,28+y,40,36+y,32,34+y,26,40+y,20,35+y,13,39+y,16,31+y);p(m,23,23+y,28,23+y,32,30+y,26,37+y,23,33+y,17,36+y);p(l,23,24+y,25,24+y,24,32+y,19,35+y,21,28+y);p(t,29,28+y,32,31+y,29,35+y,27,36+y);p(l,33,33+y,38,35+y,32,33+y,27,39+y,28,35+y);
- p(INK,14,16+y,19,6+y,26,2+y,32,7+y,35,15+y,30,23+y,21,25+y,12,20+y);p(m,16,16+y,21,7+y,26,4+y,30,8+y,33,15+y,28,21+y,21,23+y,14,19+y);p(l,19,12+y,23,6+y,26,5+y,29,9+y,24,11+y,18,16+y);p(INK,15,16+y,24,13+y,28,16+y,25,20+y,18,21+y);r(e,17,16+y,6,2);r(h,24,7+y,2,2);
- p(INK,20,26+y,13+x,23+y,9+x,25+y,9+x,29+y,17,32+y,24,29+y);p(t,20,27+y,13+x,25+y,11+x,27+y,16,30+y,21,28+y);
- p(INK,4+x,9+y,9+x,5+y,14+x,12+y,12+x,20+y,7+x,23+y,2+x,17+y);p(m,5+x,10+y,9+x,8+y,12+x,13+y,10+x,19+y,7+x,21+y,4+x,17+y);p(h,6+x,12+y,9+x,10+y,10+x,14+y,7+x,18+y,5+x,16+y);r(e,7+x,13+y,1,4);
- p(INK,5+x,28+y,10+x,30+y,12+x,36+y,8+x,42+y,3+x,37+y,1+x,32+y);p(l,5+x,30+y,8+x,31+y,10+x,36+y,8+x,39+y,5+x,36+y,3+x,32+y);r(h,5+x,32+y,2,4);
+  // Wind ward keeper: a continuous windswept cloak with two muted shield plates.
+  const y = dy, x = -Math.min(atk, 2);
+  // The far plate passes behind the cloak. The near plate frames the extended hand.
+  p(INK,12,26+y,14,28+y,13,35+y,9,41+y,5,40+y,3,34+y,6,29+y);
+  p(m,11,28+y,12,30+y,11,35+y,8,39+y,6,38+y,5,34+y,7,31+y);
+  p(l,7,32+y,11,29+y,10,34+y,7,37+y,6,36+y);
+
+  p(INK,18,19+y,29,17+y,35,22+y,38,29+y,45,34+y,42,38+y,37,39+y,35,42+y,26,43+y,22,40+y,15,41+y,11,38+y,14,32+y,14,26+y);
+  p(s,20,20+y,28,19+y,33,23+y,36,30+y,43,35+y,41,36+y,36,37+y,34,40+y,26,41+y,23,38+y,16,39+y,13,37+y,17,31+y,16,26+y);
+  p(m,20,22+y,27,21+y,32,25+y,32,31+y,35,35+y,29,39+y,25,39+y,23,36+y,17,37+y,20,32+y,19,28+y);
+  p(l,20,24+y,24,23+y,25,27+y,22,33+y,19,35+y,21,29+y);
+  p(m,34,32+y,40,35+y,36,35+y,33,38+y,30,39+y,33,35+y);
+  r(t,24,25+y,3,2);
+
+  p(INK,14,16+y,17,9+y,22,4+y,27,2+y,34,7+y,37,14+y,35,20+y,30,24+y,23,27+y,17,23+y,12,21+y);
+  p(m,16,16+y,19,10+y,23,6+y,27,4+y,32,8+y,35,14+y,33,19+y,29,22+y,23,25+y,19,21+y,14,20+y);
+  p(l,16,15+y,20,9+y,25,5+y,28,5+y,31,8+y,25,9+y,21,13+y);
+  r(h,24,6+y,4,1);
+  p(INK,15,17+y,21,13+y,27,13+y,31,16+y,28,20+y,21,22+y,16,21+y);
+  r(e,17,17+y,6,2); r(t,24,19+y,3,1);
+  p(s,19,22+y,23,23+y,30,20+y,27,24+y,23,26+y);
+
+  p(INK,23,24+y,18,24+y,13+x,22+y,9+x,24+y,9+x,28+y,16,31+y,22,30+y,26,27+y);
+  p(m,23,26+y,18,26+y,13+x,24+y,11+x,25+y,11+x,27+y,17,29+y,22,28+y);
+  r(t,12+x,25+y,3,2);
+  p(INK,3+x,14+y,7+x,9+y,12+x,11+y,14+x,17+y,11+x,22+y,6+x,25+y,2+x,21+y);
+  p(m,4+x,15+y,8+x,11+y,11+x,13+y,12+x,17+y,10+x,21+y,6+x,23+y,4+x,20+y);
+  p(l,5+x,15+y,8+x,12+y,10+x,14+y,8+x,18+y,5+x,20+y);
+  r(t,7+x,15+y,1,3);
  }else if(id==='obsidian_golem'){
  // Stone boar with an angular back, plated shoulders and prominent tusk.
  let x=-atk+hurt,y=dy;
@@ -1315,12 +1362,28 @@ if(endgame){
  p(INK,13,14+y,15,7+y,23,3+y,31,5+y,35,12+y,33,21+y,26,25+y,17,23+y,11,18+y);p(m,15,14+y,17,8+y,23,5+y,30,7+y,33,12+y,31,20+y,26,23+y,18,21+y,13,18+y);p(t,17,12+y,22,7+y,28,7+y,30,10+y,24,11+y,16,16+y);p(INK,14,15+y,24,13+y,29,16+y,27,21+y,18,22+y,13,19+y);r(e,16,16+y,4,2);p(l,16,19+y,24,18+y,27,20+y,24,23+y,21,28+y,18,23+y);r(h,22,21+y,2,3);
  p(INK,3+x,9,13+x,9,13+x,12,11+x,13,11+x,19,8+x,23,11+x,27,11+x,33,13+x,34,13+x,37,3+x,37,3+x,34,5+x,33,5+x,27,8+x,23,5+x,19,5+x,13,3+x,12);r(t,4+x,10,8,2);r(t,4+x,34,8,2);p(l,6+x,14,10+x,14,10+x,18,8+x,21,6+x,18);p(l,6+x,28,8+x,25,10+x,28,10+x,32,6+x,32);r(e,7+x,pose==='attack'?16:29,2,3);r(e,8+x,22,1,3);p(INK,20,27,13+x,25,11+x,27,13+x,30,21,32,24,29);p(m,20,28,14+x,27,13+x,28,17,30,21,30);
  }else if(id==='ward_scribe'){
- // Floating scroll spirit, ink ribbon cloak and a distinct open parchment focus.
- let x=-atk,y=dy;
- p(INK,23,12+y,32,12+y,39,19+y,41,28+y,37,36+y,43,40+y,32,39+y,25,44+y,20,37+y,12,42+y,15,32+y,10,26+y,16,19+y);
- p(s,24,14+y,31,14+y,37,20+y,39,28+y,35,36+y,39,38+y,31,37+y,25,41+y,21,35+y,15,38+y,17,31+y,12,26+y,18,20+y);p(m,23,17+y,30,16+y,35,22+y,32,29+y,25,32+y,24,38+y,20,32+y,17,26+y);p(l,21,19+y,26,18+y,29,20+y,25,25+y,20,27+y,18,25+y);p(t,29,32+y,33,31+y,31,36+y,27,39+y);r(h,24,20+y,4,1);
- p(INK,15,17+y,19,8+y,26,5+y,33,8+y,35,16+y,30,22+y,21,24+y,13,21+y);p(m,17,17+y,21,9+y,26,7+y,31,9+y,33,16+y,29,20+y,21,22+y,15,20+y);p(t,19,15+y,23,10+y,28,9+y,30,12+y,24,13+y,18,18+y);p(INK,15,17+y,24,14+y,28,17+y,25,20+y,18,21+y);r(e,17,17+y,5,2);
- p(INK,2+x,21+y,7+x,18+y,14+x,19+y,19+x,23+y,19+x,34+y,13+x,37+y,6+x,35+y,3+x,37+y,0+x,33+y,3+x,28+y);p(t,3+x,23+y,7+x,20+y,13+x,21+y,17+x,24+y,17+x,33+y,13+x,35+y,6+x,33+y,3+x,35+y,2+x,32+y,5+x,28+y);p(h,7+x,22+y,12+x,23+y,14+x,25+y,13+x,32+y,7+x,31+y);r(s,7+x,25+y,5,1);r(s,8+x,28+y,5,1);r(m,10+x,30+y,3,1);r(e,4+x,20+y,1,2);
+  // Scroll spirit: a broad ink cloak with a lit hood and a parchment held in front.
+  const x = -Math.min(atk, 2), y = dy;
+  p(INK,17,19+y,25,13+y,34,14+y,40,21+y,41,30+y,39,35+y,45,39+y,39,42+y,32,40+y,25,44+y,20,39+y,13,42+y,13,37+y,16,32+y,12,27+y);
+  p(s,18,21+y,25,15+y,33,16+y,38,22+y,39,30+y,36,35+y,42,39+y,39,40+y,32,38+y,26,42+y,22,37+y,15,40+y,17,34+y,18,32+y,14,27+y);
+  p(m,19,23+y,26,19+y,32,21+y,34,25+y,31,31+y,27,34+y,27,39+y,23,36+y,21,31+y,16,28+y);
+  p(l,19,23+y,25,21+y,27,23+y,24,27+y,19,29+y,17,27+y);
+  p(m,34,29+y,37,28+y,35,34+y,38,38+y,33,36+y,29,40+y,31,34+y);
+  r(t,25,28+y,3,2); r(s,25,29+y,1,1);
+
+  p(INK,14,16+y,17,10+y,24,5+y,31,5+y,36,9+y,37,15+y,35,20+y,29,24+y,23,25+y,18,22+y,13,21+y);
+  p(m,16,16+y,19,11+y,25,7+y,31,7+y,34,10+y,35,15+y,33,19+y,28,22+y,23,23+y,18,20+y,15,20+y);
+  p(l,18,14+y,22,9+y,26,7+y,31,8+y,33,11+y,27,10+y,22,12+y,17,17+y);
+  r(h,24,8+y,4,1);
+  p(INK,16,17+y,22,14+y,29,14+y,31,17+y,28,20+y,22,22+y,17,20+y,15,20+y);
+  r(e,17,17+y,5,2); r(l,23,19+y,3,1);
+
+  p(INK,23,25+y,17,24+y,14+x,26+y,14+x,31+y,21,34+y,26,30+y);
+  p(l,22,27+y,18,26+y,16+x,27+y,17+x,30+y,21,32+y,24,29+y);
+  p(INK,5+x,21+y,9+x,19+y,16+x,21+y,20+x,20+y,22+x,23+y,20+x,27+y,20+x,34+y,17+x,37+y,11+x,35+y,6+x,36+y,2+x,33+y,5+x,29+y);
+  p(t,6+x,22+y,9+x,21+y,16+x,23+y,19+x,22+y,20+x,23+y,18+x,27+y,18+x,34+y,17+x,35+y,11+x,33+y,6+x,34+y,4+x,33+y,7+x,29+y);
+  p(h,8+x,23+y,11+x,23+y,16+x,25+y,16+x,32+y,13+x,32+y,10+x,31+y,7+x,32+y,9+x,28+y);
+  r(s,10+x,25+y,5,1); r(s,10+x,28+y,4,1); r(m,11+x,30+y,3,1);
  }else if(id==='ward_keeper'){
  // Furnace beetle: six readably separated legs, glowing elytra and pincers.
  let x=-atk+hurt,y=dy;
@@ -1335,31 +1398,31 @@ if(endgame){
  p(INK,9+x,18+y,8+x,11+y,13+x,5+y,22+x,4+y,29+x,10+y,31+x,19+y,27+x,25+y,20+x,27+y,14+x,22+y,15+x,16+y,21+x,13+y,25+x,17+y,22+x,21+y,20+x,18+y,18+x,20+y,22+x,23+y,26+x,20+y,26+x,13+y,21+x,9+y,16+x,10+y,13+x,17+y);
  p(t,10+x,17+y,10+x,11+y,14+x,7+y,21+x,6+y,27+x,11+y,29+x,19+y,26+x,23+y,21+x,25+y,16+x,21+y,17+x,17+y,21+x,15+y,23+x,17+y,21+x,19+y,19+x,18+y,18+x,21+y,22+x,24+y,27+x,21+y,28+x,13+y,22+x,8+y,15+x,9+y,12+x,15+y);r(h,14+x,8+y,5,1);r(l,26+x,15+y,1,5);p(INK,21,33,27,34,25,40,25,44,17,44,17,41);p(m,22,35,25,35,23,40,23,42,19,42,19,40);r(h,20,41,3,1);
  }else if(id==='ink_ray'){
- // Left-facing manta ray in a three-quarter swimming pose. One continuous diamond-shaped disc,
- // broad swept pectoral fins, paired cephalic lobes and a slender whip tail.
- let y=dy,x=-atk+hurt,f=pose==='idle'?[0,2,-2][step%3]:Math.round(atk/2);
- const q=(c,...v)=>p(c,...v.map((n,i)=>clamp(n+(i%2?y:x),0,i%2?47:47)));
- const b=(c,a,d,w,h)=>r(c,a+x,d+y,w,h);
- // Long tapering whip, attached to the rear of the flattened disc.
- q(INK,29,24,34,24,38,27,41,29,45,28,47,25,47,28,45,31,41,32,37,30,33,28,28,28);
- q(m,30,25,34,25,38,28,41,30,45,29,46,27,46,29,44,30,41,31,37,29,33,27,30,27);
- b(l,34,26,2,1);b(t,45,28,1,1);
- // Far wing: sweeping triangular leading edge, pointed tip, curved trailing margin.
- q(INK,8,22,13,17,21,11,30,6-f,35,6-f,31,11-f,28,16-f,29,20,34,24,30,28,22,29,15,26);
- q(s,11,22,15,18,22,12,31,8-f,32,8-f,29,13-f,26,17-f,28,21,32,24,29,26,22,27,15,25);
- q(m,14,21,21,15,30,9-f,26,15-f,24,19,27,22,23,24,18,25);
- q(l,18,19,23,14,29,10-f,25,15-f,22,20,19,21);
- // The near fin grows from the same body rather than looking like a separate vertical wing.
- q(INK,3,22,8,20,14,20,20,19,26,20,32,24,34,27,29,30,26,33,27,39+f,31,43+f,23,41+f,17,36+f,12,32,6,29,3,28,1,30,0,27,1,24);
- q(m,4,23,9,21,14,22,20,21,26,22,31,25,32,27,28,29,24,33,25,38+f,28,41+f,23,39+f,18,34+f,12,30,7,28,4,27,2,28,2,25);
- q(l,7,23,13,23,19,22,25,23,29,25,26,27,20,27,14,26,9,25,5,26);
- q(h,11,23,17,22,22,23,19,24,13,24);
- q(s,10,29,15,27,21,28,27,28,24,31,22,34+f,25,38+f,27,40+f,22,38+f,16,33+f);
- q(l,13,29,18,29,21,31,22,35+f,25,38+f,20,35+f,17,32);q(t,20,34+f,22,35+f,24,38+f,22,37+f);
- // Flattened head, lateral eyes and subtle paired lobes framing its mouth.
- q(INK,2,22,4,21,7,22,6,24,3,24);q(l,2,22,4,22,5,23,3,23);
- b(INK,5,24,5,3);b(e,6,24,2,1);b(t,8,25,1,1);
- b(s,2,26,4,1);b(h,10,27,3,1);b(t,24,26,2,1);
+  // Three-quarter manta ray: a broad body between two swept fins and a trailing whip.
+  const y = dy, x = -Math.min(atk, 2) + hurt;
+  const flap = pose === 'idle' ? [0, 2, -2][step % 3] : Math.round(atk / 2);
+  const shape = (color, ...points) => p(color, ...points.map((n, i) => n + (i % 2 ? y : x)));
+  const pixel = (color, left, top, width, height) => r(color, left + x, top + y, width, height);
+
+  shape(INK,29,25,34,23,38,25,41,28,44,28,46,25,46,29,44,32,40,32,36,29,32,27,29,28);
+  shape(m,31,25,34,24,37,26,41,30,44,30,45,28,44,31,40,31,36,28,33,26,31,27);
+  pixel(l,34,25,2,1);
+
+  shape(INK,10,20,17,15,23,11-flap,31,5-flap,36,5-flap,34,9-flap,30,13-flap,29,17,33,22,34,27,26,29,16,25);
+  shape(s,13,20,18,16,24,12-flap,32,6-flap,34,6-flap,32,9-flap,28,14-flap,27,18,31,22,32,25,26,27,16,23);
+  shape(m,16,19,23,14-flap,32,7-flap,28,12-flap,25,18,27,22,22,23);
+  shape(l,19,18,24,13-flap,30,9-flap,27,13-flap,23,18,20,20);
+
+  shape(INK,5,21,9,19,16,18,22,17,28,19,34,23,36,26,33,30,28,32,26,35+flap,28,39+flap,32,43+flap,24,42+flap,17,37+flap,13,33,8,31,5,29,4,31,2,28,3,25,2,23,3,21);
+  shape(m,6,22,11,20,17,20,22,19,28,21,33,24,34,26,31,29,27,30,24,34+flap,26,39+flap,29,42+flap,24,40+flap,18,36+flap,14,31,9,29,6,28,3,29,2,27,4,25,2,23,3,22);
+  shape(s,8,27,14,26,24,27,29,27,26,30,22,34+flap,24,38+flap,18,34+flap,14,30,9,29);
+  shape(l,7,23,12,21,18,21,23,20,29,22,31,24,28,25,22,25,17,24,12,25,7,26);
+  shape(l,15,29,19,29,23,32+flap,23,35+flap,26,39+flap,22,37+flap,18,34+flap);
+  shape(h,12,22,17,21,22,21,25,22,22,23,17,22,13,24,10,24);
+  pixel(t,25,24,3,1); pixel(t,23,35+flap,1,2);
+
+  shape(INK,4,24,9,23,13,24,13,27,8,29,5,27);
+  pixel(e,6,24,3,2); pixel(l,4,27,3,1); pixel(h,3,22,3,1);
  }else if(id==='prism_crab'){
  // Low armored crustacean; far and near legs with separated dark joints.
  let x=-atk,y=dy;
@@ -1480,13 +1543,35 @@ if(endgame){
  const runs=[];let minX=W,maxX=0,minY=H,maxY=0;for(let y=0;y<H;y++){for(let x=0;x<W;){let c=g[y][x];if(!c){x++;continue;}let start=x;while(x<W&&g[y][x]===c)x++;runs.push([start,y,x-start,c]);minX=Math.min(minX,start);maxX=Math.max(maxX,x-1);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}}
  return {runs,bounds:{minX,maxX,minY,maxY},density};
 }
+function getIdleArt(id) {
+ const key = id + ':idle:0';
+ let art = cache.get(key);
+ if (!art) {
+  art = build(id, 0, 'idle');
+  cache.set(key, art);
+ }
+ return art;
+}
+
+function enemyArtScale(profile, art) {
+ return profile.height / (PY * art.density - art.bounds.minY);
+}
+
+function getEnemyV2Ward(id) {
+ if (!Object.hasOwn(additionalProfiles, id)) return null;
+ const profile = additionalProfiles[id];
+ const art = getIdleArt(id);
+ const width = Math.round((art.bounds.maxX - art.bounds.minX + 1) * enemyArtScale(profile, art));
+ return { height: profile.height + 5, width: Math.max(26, Math.round(width * 0.86) + 5) };
+}
+
 function drawEnemyV2(ctx,id,x,baseline,{pose='idle',time=0,progress=0,reducedMotion=false,scale=1,variant=null}={}){
- id=Object.hasOwn(DRAW_ID_ALIASES,id)?DRAW_ID_ALIASES[id]:id;
- const a=profiles[id];if(!a||!['idle','attack','hurt'].includes(pose))return false;
- let step=reducedMotion?0:pose==='idle'?Math.floor(time/360)%3:Math.round(clamp(progress,0,1)*8);variant=id==='swarm'&&Object.hasOwn(SLIME_VARIANTS,variant)?variant:null;let key=id+':'+pose+':'+step+(variant?':'+variant:'');let art=cache.get(key);if(!art){art=build(id,step,pose,variant);cache.set(key,art);}let base=cache.get(id+':idle:0');if(!base){base=build(id,0,'idle');cache.set(id+':idle:0',base);}
- const den=base.density||1,sc=scale*a.height/(PY*den-base.bounds.minY),left=Math.round(x-PX*den*sc),top=Math.round(baseline-PY*den*sc);for(const [u,v,n,c] of art.runs){let x0=Math.round(left+u*sc),x1=Math.round(left+(u+n)*sc),y0=Math.round(top+v*sc),y1=Math.round(top+(v+1)*sc);if(x1>x0&&y1>y0){ctx.fillStyle=c;ctx.fillRect(x0,y0,x1-x0,y1-y0);}}
+ id = canonicalDrawId(id);
+ const a = getEnemyV2Profile(id);if(!a||!['idle','attack','hurt'].includes(pose))return false;
+ let step=reducedMotion?0:pose==='idle'?Math.floor(time/360)%3:Math.round(clamp(progress,0,1)*8);variant=id==='swarm'&&Object.hasOwn(SLIME_VARIANTS,variant)?variant:null;let key=id+':'+pose+':'+step+(variant?':'+variant:'');let art=cache.get(key);if(!art){art=build(id,step,pose,variant);cache.set(key,art);}const base = getIdleArt(id);
+ const den=base.density,sc=scale*enemyArtScale(a,base),left=Math.round(x-PX*den*sc),top=Math.round(baseline-PY*den*sc);for(const [u,v,n,c] of art.runs){let x0=Math.round(left+u*sc),x1=Math.round(left+(u+n)*sc),y0=Math.round(top+v*sc),y1=Math.round(top+(v+1)*sc);if(x1>x0&&y1>y0){ctx.fillStyle=c;ctx.fillRect(x0,y0,x1-x0,y1-y0);}}
  return true;
 }
 
 
-export { ENEMY_ART_V2, ENEMY_ID_RENAMES, drawEnemyV2 };
+export { ENEMY_ART_V2, ENEMY_ID_RENAMES, drawEnemyV2, getEnemyV2Profile, getEnemyV2Ward };

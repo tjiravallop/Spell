@@ -14,7 +14,7 @@ import { NETHER_DREAD_LORD_V2_DEF } from './boss-art/nether-dread-lord-v2.js';
 import { NETHER_LEECH_PILLAR_V2_DEF } from './boss-art/nether-leech-pillar-v2.js';
 import { NETHER_CURSE_PILLAR_V2_DEF } from './boss-art/nether-curse-pillar-v2.js';
 import { NETHER_DOOM_PILLAR_V2_DEF } from './boss-art/nether-doom-pillar-v2.js';
-import { ETERNITY_OVERLORD_V2_DEF } from './boss-art/eternity-overlord-v2.js';
+import { ETERNITY_AVATAR_V2_DEF, ETERNITY_OVERLORD_V2_DEF } from './boss-art/eternity-overlord-v2.js';
 import { ETERNITY_REBORN_V2_DEF } from './boss-art/eternity-reborn-v2.js';
 import { CHRONOS_KEEPER_V2_DEF } from './boss-art/chronos-keeper-v2.js';
 import { ZENITH_TEMPLAR_V2_DEF } from './boss-art/zenith-templar-v2.js';
@@ -199,6 +199,14 @@ export const BOSS_ART_V2 = Object.freeze({
   council_zenith_templar: createBossArt(ZENITH_TEMPLAR_V2_DEF, 'council_zenith_templar'),
   chaos_weaver: createBossArt(CHAOS_WEAVER_V2_DEF, 'chaos_weaver'),
 });
+
+export const ETERNITY_AVATAR_ART = createBossArt(ETERNITY_AVATAR_V2_DEF, 'eternity_avatar');
+
+const ETERNITY_AVATAR_ROOMS = new Set([239, 242, 245, 248]);
+
+export function isEternityAvatarRoom(state, bossVisuals) {
+  return Boolean(bossVisuals?.v2 && !state?.rift && ETERNITY_AVATAR_ROOMS.has(state?.room));
+}
 
 export const FLOOR100_V2_KINDS = Object.freeze(new Set([
   'eternity_overlord',
