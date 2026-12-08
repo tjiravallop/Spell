@@ -1,3 +1,7 @@
+import { blessingElements, drawBlessStatus, drawBuffApplication, drawCastGlyph, drawEmpoweredRelease, empoweredElements } from './player-cast-vfx.js';
+import { drawBlastImpact, usesBlastImpact } from './blast-impact-vfx.js';
+import { hasBattleShape, drawBattleShape, drawBattleShield, drawBattleWard } from './battle-shape-vfx.js';
+import { approvedSpellVfxTime, approvedSpellVfxContact, blackholeVfxProfile, drawApprovedSpellVfx, markBlackholeVfx } from './approved-spell-vfx.js';
 import { shieldProtection } from './shields.js';
 import { ENEMIES, FLOOR21_START_ROOM, FLOOR30_BOSS_ROOM, FLOOR40_BOSS_ROOM, FLOOR50_BOSS_ROOM, FLOOR60_BOSS_ROOM, FLOOR70_BOSS_ROOM, FLOOR80_BOSS_ROOM, FLOOR90_BOSS_ROOM, FLOOR100_BOSS_ROOM, NETHER_PILLAR_KINDS, RELIC_DRAFT_CATALOG, getFloorInfo } from './run.js';
 import { elementFamily, FUSION_COMPONENTS } from './words.js';
@@ -320,7 +324,7 @@ export class Battlefield {
   animate(combatEvents, onEvent, onComplete = null) {
     const grouped = [];
     for (let i = 0; i < combatEvents.length; i++) {
-      const event = combatEvents[i];
+      const event = markBlackholeVfx(combatEvents[i], this.settings.reducedMotion);
       const next = combatEvents[i + 1];
       if (['projectile', 'chain-lightning', 'magma-erupt'].includes(event.type) && !event.blocked && next?.type === 'damage' && next.target === event.target) {
         grouped.push({ ...event, damage: next });
@@ -376,6 +380,8 @@ export class Battlefield {
     this.onComplete = onComplete;
     this.playedIndex = 0;
     this.events = events;
+    this.hasCastGlyph = events.some(event => event.castGlyph);
+    this.blessCastIndex = events.findIndex(event => event.type === 'buff' && event.source === 'bless');
     this.started = performance.now();
     this.duration = 0;
     const speed = Math.max(1, Math.min(3, Number(this.settings.combatSpeed) || 1));
@@ -398,7 +404,8 @@ export class Battlefield {
       const baseStep = this.settings.reducedMotion
         ? (action ? 200 : 110)
         : summonAttack ? (eventSummon.isGrand ? 1500 : 1100) : (action ? 520 : 260) + wardHold + ultBonus;
-      this.duration += Math.round(baseStep / speed);
+      const buffVfxTime = event.type === 'buff' && event.castGlyph ? 560 : null;
+      this.duration += Math.round((buffVfxTime ?? approvedSpellVfxTime(event) ?? baseStep) / speed);
       if (event.type === 'summon_invoke') {
         scheduledSummon = { creatureId: event.creature, isGrand: Boolean(event.isGrand) };
       } else if (['summon_break', 'summon_depart', 'phoenix_revive', 'cheat_death'].includes(event.type)) {
@@ -497,7 +504,7 @@ export class Battlefield {
     const curWards = Object.fromEntries(enemies.map(e => [e.id, e.ward]));
     const oldPuddles = new Set(this.state?.magmaPuddles);
     const newPuddles = new Set();
-    let oldBlackhole = this.state?.blackhole?.slot;
+    let oldBlackhole = this.state?.blackhole;
     let newBlackhole;
     const initialSummon = this.state?.player?.summon || this.state?.summon;
     let curSummon = initialSummon && initialSummon.hp > 0 ? { ...initialSummon } : null;
@@ -511,7 +518,7 @@ export class Battlefield {
         protection: curProtection,
         wards: { ...curWards },
         puddles: new Set([...oldPuddles, ...newPuddles]),
-        blackholes: new Set([oldBlackhole, newBlackhole].filter(slot => slot !== undefined)),
+        blackholes: new Map([oldBlackhole, newBlackhole].filter(Boolean).map(well => [well.slot, well])),
         summon: curSummon ? { ...curSummon } : null,
         netherPhase: curNetherPhase,
         netherPurged: curNetherPurged,
@@ -613,7 +620,7 @@ export class Battlefield {
         }
         if (ev.type === 'magma-puddle') newPuddles.add(ev.slot);
         if (ev.type === 'magma-erupt') oldPuddles.delete(ev.slot);
-        if (ev.type === 'blackhole-open') newBlackhole = ev.slot;
+        if (ev.type === 'blackhole-open') newBlackhole = ev;
         if (ev.type === 'blast' && ev.element === 'blackhole') oldBlackhole = undefined;
         if ((ev.type === 'dispel' || (ev.type === 'projectile' && ev.blocked)) && ev.target) {
           const removed = ev.type === 'dispel' ? ev.amount : 1;
@@ -633,7 +640,7 @@ export class Battlefield {
           const index = enemies.findIndex(enemy => enemy.id === hit.damage.target);
           hit.x = curPositions[index] ?? center;
           hit.labelLift = index % 2 === 1 ? 14 : 0;
-          hit.arrival = this.blastArrival(hit.x, center);
+          hit.arrival = approvedSpellVfxContact(ev, this.blastArrival(hit.x, center));
         }
         ev.hits.sort((a, b) => a.arrival - b.arrival);
         for (const { damage, statuses, arrival } of ev.hits) {
@@ -687,6 +694,9 @@ export class Battlefield {
   eventContactDelay(index) {
     if (this.settings.reducedMotion) return 0;
     const event = this.events[index];
+    if (event.spellVfx === 'deathDevastation') {
+      return (this.eventEnds[index] - this.eventStart(index)) * approvedSpellVfxContact(event, 0);
+    }
     const contact = ['projectile', 'mirror-reflect', 'ember-thorns', 'storm-static', 'nether-curse', 'cosmic-echo'].includes(event.type)
       ? 0.65
       : event.type === 'attack' ? 0.62 : 0;
@@ -1812,13 +1822,21 @@ export class Battlefield {
     for (const slot of snap?.puddles ?? this.state?.magmaPuddles ?? []) {
       this.drawMagmaPuddle(this.puddleX(slot));
     }
-    const blackholes = snap?.blackholes ?? (this.state?.blackhole ? [this.state.blackhole.slot] : []);
-    const bhScale = vfxScale(this.state?.blackhole);
-    for (const slot of blackholes) this.drawGravityWell(this.puddleX(slot), bhScale, now);
-    if (event?.type === 'blackhole-open') {
-      const openScale = vfxScale(event) * (this.settings.reducedMotion ? 1 : Math.max(0.25, progress));
-      this.drawGravityWell(this.puddleX(event.slot), openScale, now);
-      if (!this.settings.reducedMotion) this.drawSpecialVfx('blackhole', this.puddleX(event.slot), 140, progress, vfxScale(event));
+    const blackholes = snap?.blackholes?.values() ?? (this.state?.blackhole ? [this.state.blackhole] : []);
+    const opening = event?.type === 'blackhole-open' ? event : null;
+    for (const well of blackholes) {
+      const wellX = this.puddleX(well.slot);
+      if (this.settings.reducedMotion) this.drawGravityWell(wellX, vfxScale(well), now);
+      else if (opening?.slot !== well.slot && !(event?.spellVfx === 'blackholeCollapse' && event.originSlot === well.slot)) {
+        const pull = Boolean(event?.type === 'push' && event.pulled);
+        const t = pull ? progress : (now / 1550) % 1;
+        drawApprovedSpellVfx(g, 'blackholeHold', wellX, 146, t, blackholeVfxProfile(well, pull));
+      }
+    }
+    if (opening) {
+      const openingX = this.puddleX(opening.slot);
+      if (this.settings.reducedMotion) this.drawGravityWell(openingX, vfxScale(opening), now);
+      else drawApprovedSpellVfx(g, 'blackhole', openingX, 146, progress, blackholeVfxProfile(opening));
     }
     if (!playing && this.target?.startsWith('slot-')) {
       this.pixelEllipse(this.puddleX(Number(this.target.at(-1))), 150, 15, 4, elementColor.blackhole, false);
@@ -1855,16 +1873,35 @@ export class Battlefield {
     const drawGrandHealth = grandBehindActors
       ? this.drawSummonSprite(activeSummon, summonAnchor.x, summonAnchor.baseline, frame, event, progress, true, attackTargetX, attackTargetY, now) : null;
 
+    const labShape = hasBattleShape(event, this.settings.reducedMotion);
+    const castGlyph = playing && this.hasCastGlyph;
+    const activeBuffs = this.state?.player?.elementBuffs;
+    const buffTurn = this.state?.turn ?? 0;
     const isCastingEvent = ['projectile', 'shield', 'shield-delay', 'heal', 'blast', 'fizzle', 'blackhole-open', 'timestop', 'ascension', 'summon', 'summon_invoke'].includes(event?.type)
       || (event?.type === 'damage' && event.element === 'death');
-    const playerPose = isCastingEvent ? 'cast' : event?.type === 'attack' && impact && event.amount > 0 ? 'hurt' : this.state?.player.hp === 0 ? 'dead' : 'idle';
+    const playerPose = isCastingEvent || event?.castGlyph ? 'cast' : event?.type === 'attack' && impact && event.amount > 0 ? 'hurt' : this.state?.player.hp === 0 ? 'dead' : 'idle';
     g.fillStyle = C[0]; g.fillRect(38, 146, 27, 3);
-    if (isCastingEvent && event.type !== 'fizzle' && !this.settings.reducedMotion) {
+    if (!castGlyph && !labShape && isCastingEvent && event.type !== 'fizzle' && !this.settings.reducedMotion) {
       const castColor = elementColor[event?.element] ?? (event?.type === 'heal' ? C[26] : event?.type === 'shield' ? C[27] : C[31]);
       this.drawCasterAura(now, castColor, progress);
     }
     const playerX = 51 + (!this.summonVisuals?.playerArtV2 && playerPose === 'hurt' && !this.settings.reducedMotion && frame % 2 ? -2 : 0);
     this.sprite('wizard', playerX, 147, frame, playerPose, null, progress, false, null, now);
+
+    if (event?.castGlyph && !this.settings.reducedMotion) {
+      drawCastGlyph(g, event.castGlyph, playerX, 146, progress);
+      if (event.type === 'blast' && !event.castGlyph.ground) {
+        const empowered = empoweredElements(event, activeBuffs, buffTurn);
+        if (empowered.length) drawEmpoweredRelease(g, empowered, playerX + 15, playerX + 27 + progress * 12, 117, progress);
+      }
+    }
+    if (this.state?.player.hp > 0) {
+      const blessing = this.blessCastIndex >= 0 && playing
+        && (eventIndex > this.blessCastIndex || (eventIndex === this.blessCastIndex && progress >= .55))
+        ? this.events[this.blessCastIndex] : null;
+      const colors = blessing?.castGlyph?.elements ?? (blessing ? [blessing.element] : blessingElements(activeBuffs, buffTurn));
+      drawBlessStatus(g, colors, playerX, 146, now, Boolean(this.settings.reducedMotion));
+    }
 
     let protection = snap?.protection ?? shieldProtection(this.state?.player.shield);
     if (event?.type === 'shield') protection = event.protection ?? event;
@@ -1884,28 +1921,33 @@ export class Battlefield {
         restored: Boolean(protection.restored),
       };
       const shieldScale = shieldOpts.grand ? 5 : shieldOpts.large ? 2 : 1;
-      const outerLayers = Math.max(protection.layers - 1, front?.[1] ? 1 : 0);
-      for (let layer = outerLayers; layer > 0; layer--) {
-        const element = protection.layerEffects?.[layer]?.[0] ?? secondaryElem;
-        const outerW = Math.round((42 + 6 * layer) * shieldScale);
-        const outerTop = 148 - Math.round((45 + 4 * layer) * shieldScale);
-        this.barrier(51, outerTop, outerW, elementColor[element] ?? C[26], false, element, now, shieldCasting ? progress : 1, true, shieldOpts);
-      }
       const shieldBroke = shieldHit && protection.layers > (event.protection?.layers ?? 0);
-      const shieldImpact = shieldHit && protection.layers > 0 && event.type === 'attack' && !this.settings.reducedMotion
-        && drawCombatSprite(g, combatSpriteSheets.shieldBlock, Math.max(0, (progress - 0.62) / 0.38) * (shieldBroke ? 1 : 0.40), 51, 146, 0.76 * shieldScale);
-      if (!shieldImpact || !shieldBroke) {
-        const baseDomeW = shieldOpts.shieldKind === 'guard' ? 34 : 42;
-        const baseDomeH = shieldOpts.shieldKind === 'guard' ? 38 : 45;
-        const domeW = Math.round(baseDomeW * shieldScale);
-        const domeTop = 148 - Math.round(baseDomeH * shieldScale);
-        this.barrier(51, domeTop, domeW, elementColor[primaryElem] ?? (shieldOpts.shieldKind === 'guard' ? C[14] : C[27]), shieldHit && !shieldImpact && !this.settings.reducedMotion, primaryElem, now, shieldCasting && !this.settings.reducedMotion ? progress : 1, false, shieldOpts);
-      }
-      if (shieldCasting && primaryElem === 'veil' && !this.settings.reducedMotion) this.drawSpecialVfx('veil', 51, 120, progress, shieldScale);
-      if (shieldCasting && !event.secondary && primaryElem !== 'veil' && !this.settings.reducedMotion) {
-        const shieldElements = [...new Set((protection.layerEffects ?? []).flat().filter(Boolean))];
-        if (!shieldElements.length && ELEMENT_IMPACT[primaryElem]) shieldElements.push(primaryElem);
-        this.drawShieldCastVfx(51, 119, progress, shieldScale, shieldElements, shieldOpts.shieldKind, protection.layers ?? 1);
+      const labShield = drawBattleShield(g, 51, 146, { ...protection, shieldKind: shieldOpts.shieldKind }, {
+        cast: shieldCasting, hit: shieldHit, progress, now, reducedMotion: this.settings.reducedMotion,
+      });
+      if (!labShield) {
+        const outerLayers = Math.max(protection.layers - 1, front?.[1] ? 1 : 0);
+        for (let layer = outerLayers; layer > 0; layer--) {
+          const element = protection.layerEffects?.[layer]?.[0] ?? secondaryElem;
+          const outerW = Math.round((42 + 6 * layer) * shieldScale);
+          const outerTop = 148 - Math.round((45 + 4 * layer) * shieldScale);
+          this.barrier(51, outerTop, outerW, elementColor[element] ?? C[26], false, element, now, shieldCasting ? progress : 1, true, shieldOpts);
+        }
+        const shieldImpact = shieldHit && protection.layers > 0 && event.type === 'attack' && !this.settings.reducedMotion
+          && drawCombatSprite(g, combatSpriteSheets.shieldBlock, Math.max(0, (progress - 0.62) / 0.38) * (shieldBroke ? 1 : 0.40), 51, 146, 0.76 * shieldScale);
+        if (!shieldImpact || !shieldBroke) {
+          const baseDomeW = shieldOpts.shieldKind === 'guard' ? 34 : 42;
+          const baseDomeH = shieldOpts.shieldKind === 'guard' ? 38 : 45;
+          const domeW = Math.round(baseDomeW * shieldScale);
+          const domeTop = 148 - Math.round(baseDomeH * shieldScale);
+          this.barrier(51, domeTop, domeW, elementColor[primaryElem] ?? (shieldOpts.shieldKind === 'guard' ? C[14] : C[27]), shieldHit && !shieldImpact && !this.settings.reducedMotion, primaryElem, now, shieldCasting && !this.settings.reducedMotion ? progress : 1, false, shieldOpts);
+        }
+        if (shieldCasting && primaryElem === 'veil' && !this.settings.reducedMotion) this.drawSpecialVfx('veil', 51, 120, progress, shieldScale);
+        if (shieldCasting && !event.secondary && primaryElem !== 'veil' && !this.settings.reducedMotion) {
+          const shieldElements = [...new Set((protection.layerEffects ?? []).flat().filter(Boolean))];
+          if (!shieldElements.length && ELEMENT_IMPACT[primaryElem]) shieldElements.push(primaryElem);
+          this.drawShieldCastVfx(51, 119, progress, shieldScale, shieldElements, shieldOpts.shieldKind, protection.layers ?? 1);
+        }
       }
       const shieldName = protection.element === 'veil' ? 'ม่าน' : protection.element === 'brace' ? 'โล่ยืนหยัด' : shieldOpts.grand ? 'มหาโล่' : 'โล่';
       this.barrierLabel(51, 79, shieldHit ? `กัน ${playerAbsorbed}${shieldBroke ? ` · ${shieldName}แตก` : ''}` : `${shieldName} ${protection.amount}`, shieldHit ? C[9] : C[8]);
@@ -2390,6 +2432,7 @@ export class Battlefield {
         const color = elementColor[event.element] ?? C[30];
         const secondColor = event.elements?.[1] ? (elementColor[event.elements[1]] ?? C[31]) : C[9];
         const projScale = vfxScale(event);
+        const empowered = this.settings.reducedMotion ? [] : empoweredElements(event, activeBuffs, buffTurn);
 
         if (isPiercingSpear) {
           const backIdx = this.state.enemies.findIndex(enemy => enemy.id === event.pierceHit.target);
@@ -2407,22 +2450,28 @@ export class Battlefield {
           const py = startY;
           const frontHit = this.settings.reducedMotion || fraction >= frontContactFrac;
           const backHit = this.settings.reducedMotion || fraction >= backContactFrac;
-          if (!this.settings.reducedMotion && fraction < 0.35) {
+          if (!castGlyph && !labShape && !this.settings.reducedMotion && fraction < 0.35) {
             this.drawCastSigil(startX, startY, event.element, fraction / 0.35, projScale, secondColor, Boolean(event.elements?.[1]));
           }
           // Single continuous spear flying through front enemy to back enemy
-          this.drawSpearVfx(startX, startY, backTarget, px, py, travel, fraction, event, secondColor, now, backContactFrac, {
+          if (labShape) {
+            drawBattleShape(g, event, { x:startX, y:startY },
+              { x, y:startY, contactX:frontTarget, ward:event.blocked, slot:eventTargetIndex },
+              fraction,
+              { x:backX, y:startY, contactX:backTarget, ward:event.pierceHit.blocked, slot:backIdx });
+          } else this.drawSpearVfx(startX, startY, backTarget, px, py, travel, fraction, event, secondColor, now, backContactFrac, {
             frontHit,
             frontTargetX: frontTarget,
             frontImpactFrac: frontHit ? Math.min(1, (fraction - frontContactFrac) / Math.max(0.12, 1 - frontContactFrac)) : 0,
             backHit,
             backEvent: event.pierceHit,
           });
+          if (empowered.length) drawEmpoweredRelease(g, empowered, startX, px, py, travel);
           if (!this.settings.reducedMotion) {
             for (const modifier of event.visualModifiers ?? []) {
               if (travel < 1) this.drawModifierVfx(modifier, px, py, fraction, false);
             }
-            for (const element of event.elements ?? [event.element]) {
+            for (const element of labShape ? [] : event.elements ?? [event.element]) {
               if (travel < 1) {
                 this.drawHybridVfx(element, px, py, fraction, projScale, false);
                 this.drawAscendedVfx(element, px, py, fraction, projScale, false);
@@ -2458,16 +2507,24 @@ export class Battlefield {
           const impactX = targetMetrics ? targetMetrics.chest.x : x;
           const impactY = targetMetrics ? targetMetrics.chest.y : startY;
           const travel = Math.min(1, fraction / 0.65);
-          const target = event.blocked && ['shot', 'chakram', 'spear', 'axe'].includes(event.form)
+          const target = event.blocked && ['shot', 'blast', 'chakram', 'spear', 'axe'].includes(event.form)
             ? wardCenter - wardW / 2 + 3 : impactX;
           const px = Math.round(startX + (target - startX) * travel);
-          const arcLift = event.form === 'shot' ? Math.sin(travel * Math.PI) * 16 : 0;
+          const arcLift = ['shot', 'blast'].includes(event.form) ? Math.sin(travel * Math.PI) * 16 : 0;
           const py = Math.round(startY + (impactY - startY) * travel - arcLift);
 
-          if (!this.settings.reducedMotion && fraction < 0.4 && pierceFromIdx < 0) {
+          if (!castGlyph && !labShape && !this.settings.reducedMotion && fraction < 0.4 && pierceFromIdx < 0) {
             this.drawCastSigil(startX, startY, event.element, fraction / 0.4, projScale, secondColor, Boolean(event.elements?.[1]));
           }
-          if (event.form === 'beam') {
+          if (labShape) {
+            if (event.blastVfxTail && fraction < .35) {
+              const tail = event.blastVfxTail;
+              const center = this.blastX(tail, this.state.enemies[eventTargetIndex], x);
+              drawBlastImpact(g, tail, center, 146, .73 + fraction * .76, []);
+            }
+            drawBattleShape(g, event, { x:startX, y:startY },
+              { x:impactX, y:impactY, contactX:target, ward:event.blocked, slot:eventTargetIndex }, fraction);
+          } else if (event.form === 'beam') {
             this.drawBeamVfx(startX, startY, px, event.element, secondColor, Boolean(event.elements?.[1]), fraction, now, event);
           } else if (event.form === 'wave') {
             this.drawWaveVfx(startX, x, color, secondColor, Boolean(event.elements?.[1]), travel, event.element, now, Boolean(event.grand), projScale);
@@ -2482,6 +2539,7 @@ export class Battlefield {
           } else {
             this.drawShotVfx(startX, startY, target, px, py, travel, fraction, event, secondColor, now);
           }
+          if (empowered.length) drawEmpoweredRelease(g, empowered, startX, px, py, travel);
           if (!this.settings.reducedMotion) {
             if (event.lightPenalty && !impact) this.drawLightTrail(px, py, fraction);
             if (event.lightPierce && impact && !event.blocked && event.damage?.amount > 0) {
@@ -2490,9 +2548,9 @@ export class Battlefield {
             for (const modifier of event.visualModifiers ?? []) {
               if (travel < 1) this.drawModifierVfx(modifier, event.form === 'storm' ? x : px, event.form === 'storm' ? 110 : py, fraction, false);
             }
-            if (event.form === 'storm' && event.element === 'storm') this.drawNeutralStormVfx(x, fraction, projScale);
+            if (!labShape && event.form === 'storm' && event.element === 'storm') this.drawNeutralStormVfx(x, fraction, projScale);
             if (event.shellBlast && travel < 1) this.drawBlastAccents(px, py, fraction, projScale, event.elements, false, false);
-            for (const element of event.elements ?? [event.element]) {
+            for (const element of labShape ? [] : event.elements ?? [event.element]) {
               if (travel < 1) {
                 const vx = event.form === 'storm' ? x : px;
                 const vy = event.form === 'storm' ? 110 : py;
@@ -2509,7 +2567,7 @@ export class Battlefield {
           }
           if (impact && event.damage) {
             const sinceHit = this.settings.reducedMotion ? 0 : Math.max(0, (fraction - 0.65) / 0.35);
-            if (event.form === 'wave' && event.damage.amount > 0 && !this.settings.reducedMotion) {
+            if (!labShape && event.form === 'wave' && event.damage.amount > 0 && !this.settings.reducedMotion) {
               this.drawHitBurstVfx(x, 126, color, sinceHit, event.element, now, projScale);
             }
             this.drawDamagePopup(x, sinceHit, event.damage, color);
@@ -2540,7 +2598,31 @@ export class Battlefield {
         const center = blastX;
         const elem = event.element ?? 'blast';
         const blastMult = vfxScale(event);
-        if (elem === 'meteor' && !this.settings.reducedMotion && fraction < 0.38) {
+        const groundBlast = usesBlastImpact(event, this.settings.reducedMotion);
+        if (groundBlast) {
+          const origin = event.blastVfxOrigin;
+          if (fraction < .30 && hasBattleShape(origin, false)) {
+            const enemy = this.state.enemies[eventTargetIndex];
+            const y = this.getEnemyVisualMetrics(enemy, center, 146, 0)?.chest.y ?? 120;
+            g.save();
+            try {
+              g.globalAlpha *= .75 * (1 - fraction / .30);
+              drawBattleShape(g, origin, { x:76, y:120 },
+                { x:center, y, slot:eventTargetIndex, ward:false }, .78 + fraction * .54);
+            } finally {
+              g.restore();
+            }
+          }
+          drawBlastImpact(g, event, center, 146, fraction, event.hits);
+        } else if (event.spellVfx) {
+          const trail = event.meteorVfx?.previous;
+          if (event.spellVfx === 'meteor' && trail && fraction < .49) {
+            const i = this.state.enemies.findIndex(enemy => enemy.id === trail.target);
+            const priorX = this.blastX(trail, this.state.enemies[i], positions[i] ?? this.puddleX(trail.originSlot));
+            drawApprovedSpellVfx(g, 'meteorAfterglow', priorX, 146, .32 + fraction * 1.38, event.meteorVfx);
+          }
+          drawApprovedSpellVfx(g, event.spellVfx, center, 146, fraction, event.meteorVfx ?? event.blackholeVfx);
+        } else if (elem === 'meteor' && !this.settings.reducedMotion && fraction < 0.38) {
           const descent = fraction / 0.38;
           const mx = Math.round(center - 44 * (1 - descent));
           const my = Math.round(6 + 118 * descent);
@@ -2563,7 +2645,7 @@ export class Battlefield {
           this.drawExplosionVfx(center, 126, fraction, event.targets, positions, elem, scale, event.elements?.[1], Boolean(event.devastation));
           if (!this.settings.reducedMotion && elem === 'meteor') this.drawSpecialVfx('meteor', center, 140, (fraction - 0.38) / 0.62, blastMult);
         }
-        if (!this.settings.reducedMotion && elem !== 'meteor' && elem !== 'blackhole') {
+        if (!groundBlast && !event.spellVfx && !this.settings.reducedMotion && elem !== 'meteor' && elem !== 'blackhole') {
           this.drawBlastAccents(center, 126, fraction, blastMult, event.elements?.length ? event.elements : [elem], Boolean(event.devastation), event.target === 'player');
         }
         for (const { damage, arrival, x: hitX, labelLift } of event.hits) {
@@ -2578,7 +2660,9 @@ export class Battlefield {
         const color = elementColor[elem] ?? ELEMENT_IMPACT.fire.primary;
         const dmgScale = vfxScale(event);
         if (event.amount > 0 && !this.settings.reducedMotion) {
-          if (elem === 'death') {
+          if (event.spellVfx === 'death' || event.spellVfx === 'deathDevastation') {
+            drawApprovedSpellVfx(g, event.spellVfx, x, 146, fraction);
+          } else if (elem === 'death') {
             this.drawDeathVfx(x, 122, fraction, now);
             this.drawSpecialVfx('death', x, 122, fraction, dmgScale);
           } else {
@@ -2586,8 +2670,15 @@ export class Battlefield {
             this.drawHitBurstVfx(x, 124, color, fraction, elem, now, dmgScale);
           }
         }
-        this.drawDamagePopup(x, this.settings.reducedMotion ? 0 : fraction, event, color);
+        if (event.spellVfx !== 'deathDevastation' || impact) {
+          this.drawDamagePopup(x, event.spellVfx === 'deathDevastation' ? (fraction - .48) / .52
+            : this.settings.reducedMotion ? 0 : fraction, event, color);
+        }
       }
+
+      if (event.spellVfx === 'timestop') drawApprovedSpellVfx(g, 'timestop', 160, 139, fraction);
+      if (event.spellVfx === 'ascension') drawApprovedSpellVfx(g, 'ascension', 51, 146, fraction);
+      if (event.spellVfx === 'fillMana') drawApprovedSpellVfx(g, 'fillMana', 51, 146, fraction, event.recoveryVfx);
 
       if (event.type === 'heal') {
         const px = event.target === 'player' ? 51 : x;
@@ -2607,8 +2698,9 @@ export class Battlefield {
             reducedMotion: Boolean(this.settings.reducedMotion),
           });
         } else {
-          this.drawHealVfx(px, 146, fraction, now, event);
-          if (event.source === 'player' && !this.settings.reducedMotion) this.drawHealingSigil(px, 146, fraction, event.healKind, vfxScale(event));
+          if (event.spellVfx) drawApprovedSpellVfx(g, event.spellVfx, px, 146, fraction, event.recoveryVfx);
+          else this.drawHealVfx(px, 146, fraction, now, event);
+          if (!event.spellVfx && event.source === 'player' && !this.settings.reducedMotion) this.drawHealingSigil(px, 146, fraction, event.healKind, vfxScale(event));
         }
         const healEdge = event.healKind === 'grand' ? C[31] : event.source !== 'player' ? C[22] : C[26];
         if (!this.hpNumbersInHud) this.drawFloatingPopup(px, 96 - Math.round(fraction * 12), `+${event.amount} HP`, C[9], healEdge);
@@ -2618,17 +2710,7 @@ export class Battlefield {
         const px = 51;
         const elem = event.element ?? event.families?.[0] ?? 'fire';
         const pal = ELEMENT_IMPACT[elem] ?? ELEMENT_IMPACT.fire;
-        if (!this.settings.reducedMotion) {
-          const ringR = Math.round(10 + fraction * 14);
-          this.pixelCircle(px, 128, ringR, pal.primary, false, event.grand ? 3 : 2);
-          this.pixelCircle(px, 128, Math.max(4, ringR - 4), pal.core, false, 1);
-          for (let i = 0; i < 6; i++) {
-            const sy = 148 - Math.round(((fraction * 36 + i * 7) % 36));
-            const sx = px - 12 + i * 5;
-            this.ctx.fillStyle = i % 2 ? pal.core : pal.primary;
-            this.ctx.fillRect(sx, sy, 2, 4);
-          }
-        }
+        if (!this.settings.reducedMotion) drawBuffApplication(g, event, px, 146, fraction);
         this.drawFloatingPopup(px, 92 - Math.round(fraction * 14), `+${event.pct}%`, pal.core, pal.primary);
       }
 
@@ -5322,7 +5404,7 @@ export class Battlefield {
   drawEnemyWard(x, top, width, layers, outlineOnly = false) {
     const g = this.ctx;
     const pal = ELEMENT_IMPACT.ward;
-    this.barrier(x, top, width, pal.primary, false, 'ward', 0, 1, outlineOnly);
+    drawBattleWard(g, x, top, width, 148, outlineOnly);
     for (let i = 0; i < layers; i++) {
       const px = x + (i - (layers - 1) / 2) * 7;
       this.pixelDiamond(px, 150, 2, pal.secondary, pal.rim);

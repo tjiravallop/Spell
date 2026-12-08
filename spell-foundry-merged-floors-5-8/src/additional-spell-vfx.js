@@ -1,0 +1,2580 @@
+// AGY's approved Canvas illustrations, with combat actors supplied by Battlefield.
+// This factory binds the standalone art to each battlefield canvas.
+export function registerAdditionalSpellVfx(SpecialPreview) {
+  /* Pure procedural 16-bit pixel-art Black Hole special spell preview (320x180). */
+  (()=>{
+   const {tau,clamp,step,ease,fade,mix,rnd,at,px,dot,line,poly,arc,spark,floor}=SpecialPreview.helpers;
+
+   const voidPal=['#110424','#2c1059','#4d168c','#711fc4','#a643ea','#e195fb','#fce8ff'];
+   const stonePal=['#16141d','#272332','#3d374a','#595068','#7a708a'];
+
+   function drawRock(x,y,r,angle,seed,cx,cy,rimStrength){
+    if(r<1.1)return;
+    const n=7,pts=[];
+    for(let i=0;i<n;i++){
+     const a=angle+i*tau/n+(rnd(seed,i+1)-.5)*.34;
+     const rad=r*(.76+rnd(seed,i+11)*.42);
+     pts.push([x+Math.cos(a)*rad,y+Math.sin(a)*rad*.86]);
+    }
+    poly(pts.map(([px0,py0])=>[px0+.6,py0+.8]),stonePal[0],1);
+    poly(pts,stonePal[2],1);
+    const c0=[x+r*.18,y+r*.18];
+    poly([pts[1],pts[2],pts[3],pts[4],c0],stonePal[1],.94);
+    const hi=[x-r*.18,y-r*.22];
+    poly([pts[4],pts[5],pts[6],pts[0],hi],stonePal[3],.88);
+    poly([pts[5],pts[6],hi],stonePal[4],.74);
+    for(let i=0;i<n;i++)line(pts[i],pts[(i+1)%n],stonePal[0],.9);
+    if(rimStrength>.04){
+     const dx=cx-x,dy=cy-y;
+     for(let i=0;i<n;i++){
+      const a=pts[i],b=pts[(i+1)%n];
+      const mx=(a[0]+b[0])*.5-x,my=(a[1]+b[1])*.5-y;
+      if(mx*dx+my*dy>0){
+       line(a,b,rimStrength>.55?voidPal[5]:voidPal[4],clamp(rimStrength*.85));
+      }
+     }
+    }
+   }
+
+   function drawInflowTether(rx,ry,cx,cy,coreR,curveDir,strength,bright){
+    if(strength<=.02)return;
+    const dx=cx-rx,dy=cy-ry,dist=Math.hypot(dx,dy);
+    if(dist<coreR+3)return;
+    const dir=Math.atan2(dy,dx);
+    const stopDist=Math.max(coreR*.92,dist-coreR*1.02);
+    const ex=rx+Math.cos(dir)*stopDist,ey=ry+Math.sin(dir)*stopDist;
+    const nx=-Math.sin(dir),ny=Math.cos(dir);
+    const bend=dist*.20*curveDir;
+    const ctrl=[mix(rx,ex,.55)+nx*bend,mix(ry,ey,.55)+ny*bend];
+    const segs=16;
+    let prev=[rx,ry];
+    for(let i=1;i<=segs;i++){
+     const s=i/segs,u=1-s;
+     const cur=[u*u*rx+2*u*s*ctrl[0]+s*s*ex,u*u*ry+2*u*s*ctrl[1]+s*s*ey];
+     const falloff=ease(s/.24);
+     line(prev,cur,voidPal[2],strength*.42*falloff,1);
+     line(prev,cur,bright?voidPal[4]:voidPal[3],strength*.76*falloff,1);
+     if(bright&&s>.08&&s<.90)line(prev,cur,voidPal[5],strength*.78);
+     if(bright&&s>.18&&s<.72)line(prev,cur,voidPal[6],strength*.62);
+     prev=cur;
+    }
+   }
+
+   function drawSpiralArms(cx,cy,coreR,reach,spin,armCount,thickness,alpha,brightBoost){
+    if(alpha<=.02)return;
+    const steps=28;
+    for(let j=0;j<armCount;j++){
+     const baseAngle=j*tau/armCount+spin;
+     const armLen=reach*(.76+.32*rnd(j,3));
+     const twist=2.05+.55*rnd(j,7);
+     let prev=null;
+     for(let i=0;i<=steps;i++){
+      const v=i/steps;
+      const r=mix(coreR*.90,armLen,Math.pow(v,1.22));
+      const a=baseAngle-v*twist;
+      const pt=at(cx,cy,r,r*.94,a);
+      if(i){
+       const taper=1-v;
+       const w=Math.max(1,Math.round(thickness*taper*1.2));
+       const fadeTail=fade(v,.56,1)*ease(v/.10+.18);
+       const colA=alpha*fadeTail;
+       if(colA>.03){
+        if(w>1)line(prev,pt,voidPal[1],colA*.68,w+1);
+        line(prev,pt,v<.42?voidPal[3]:voidPal[2],colA*.88,w);
+        if(v<.68&&brightBoost>.18)line(prev,pt,voidPal[4],colA*(.32+.58*brightBoost),Math.max(1,w-1));
+        if(v<.42&&brightBoost>.35)line(prev,pt,voidPal[5],colA*brightBoost*.9);
+        if(v<.24&&brightBoost>.65)line(prev,pt,voidPal[6],colA*brightBoost*.94);
+       }
+      }
+      prev=pt;
+     }
+    }
+   }
+
+   const centerX=191,baseRadius=12;
+
+   function horizon(cx,cy,r,alpha,spin,boost){
+    if(r<.72||alpha<=0)return;
+    const haloR=r+1.9+boost*1.5;
+    for(let i=0;i<17;i++){
+     const angle=i*tau/17+spin, width=.17+rnd(i,31)*.23;
+     const lit=.55+.43*Math.max(0,Math.cos(angle+1.9));
+     arc(cx,cy,haloR+.8,haloR*.91,angle,angle+width,voidPal[2],alpha*.51,2);
+     arc(cx,cy,r+.7,r*.91+.7,angle,angle+width,voidPal[i%4===0?6:5],alpha*lit);
+     if(i%3===0){
+      const point=at(cx,cy,haloR+3,haloR*.91+3,angle+width);
+      dot(...point,0,voidPal[4],alpha*lit*.64);
+     }
+    }
+    dot(cx,cy,r,'#08040f',alpha);
+    if(r>2.2)dot(cx,cy,r-.9,'#030207',alpha);
+   }
+
+   function dustFloor(t,alpha,width){
+    const rx=7+width,ry=2.4+width*.055;
+    for(let i=0;i<8;i++){
+     const angle=i*tau/8+t*.22;
+     arc(centerX,floor+1,rx,ry,angle,angle+.48,voidPal[2],alpha*.59,2);
+     if(i%2===0)arc(centerX,floor+1,rx,ry,angle+.14,angle+.42,voidPal[4],alpha*.54);
+    }
+   }
+
+   function pullFragments(cx,cy,r,t,strength,heavy=false){
+    if(strength<=.01)return;
+    const count=heavy?9:6;
+    for(let i=0;i<count;i++){
+     const u=(t*(heavy?1.44:1.15)+i*.147)%1;
+     const side=i%2?1:-1;
+     const angle=side*(.17+i*.53)-u*1.97;
+     const spread=28+rnd(i,44)*(heavy?51:36);
+     const dist=r+4+spread*(1-ease(u));
+     const [x,y]=at(cx,cy,dist,dist*.62,angle);
+     if(y>floor-1)continue;
+     const a=strength*Math.sin(Math.PI*u)**.45;
+     drawInflowTether(x,y,cx,cy,r,side,a*.65,i%3===0);
+     const size=(1.8+rnd(i,45)*(heavy?4.1:3.3))*(1-u*.68)*a;
+     drawRock(x,y,size,angle+t*.34,i+30,cx,cy,a*.81);
+    }
+   }
+
+   function drawOpen(t,presentation){
+    const show=ease(step(t,.01,.24)),form=ease(step(t,.10,.54));
+    const surge=ease(step(t,.10,.36))*fade(t,.49,.97);
+    const r=2.2+(baseRadius-2.2)*form,cy=floor-r*.93-3;
+    const spin=t*2.35;
+    dustFloor(t,show*(.23+.37*surge),r*1.4);
+    drawSpiralArms(centerX,cy,r,18+38*form,spin,2,2+4*surge,show*(.34+.59*surge),.51+.45*surge);
+    pullFragments(centerX,cy,r,t,surge,Boolean(presentation?.devastation));
+    horizon(centerX,cy,r,show,spin,surge);
+   }
+
+   function drawHold(t,presentation){
+    const pull=presentation?.pull?1:0, heavy=Boolean(presentation?.devastation);
+    const r=baseRadius+Math.sin(t*tau)*.27,cy=floor-r*.93-3;
+    dustFloor(t,pull?.48:.25,r*1.40);
+    if(pull){
+     drawSpiralArms(centerX,cy,r,47,t*tau,2,3,.64,.66);
+     pullFragments(centerX,cy,r,t,.72,heavy);
+    }else{
+     for(let i=0;i<5;i++){
+      const a=i*tau/5+t*tau, pt=at(centerX,cy,r+4+(i%2),r+2,a);
+      dot(...pt,0,voidPal[4],.52);
+     }
+    }
+    horizon(centerX,cy,r,1,t*tau,pull*.29);
+   }
+
+   function drawCollapse(t,presentation){
+    const heavy=Boolean(presentation?.devastation);
+    const pinchAt=.42;
+    const sink=ease(step(t,.04,pinchAt));
+    const r=baseRadius*(1-sink),cy=floor-3-r*.92;
+    const shrink=fade(t,.32,pinchAt+.012);
+    const snap=ease(step(t,.29,pinchAt))*fade(t,pinchAt,.63);
+    const ripple=ease(step(t,pinchAt,.94)),life=ease(step(t,.38,.49))*fade(t,.58,.99);
+    if(t<pinchAt+.012){
+     if(heavy)pullFragments(centerX,cy,r,t*1.2,shrink*.86,true);
+     drawSpiralArms(centerX,cy,r,18+(heavy?50:29)*(1-sink),t*7,2,heavy?5:3,shrink*.88,.9);
+     horizon(centerX,cy,r,shrink, t*5,heavy?.67:.31);
+    }
+    if(snap>.01){
+     const size=heavy?7:4;
+     spark(centerX,floor-4,size,voidPal,snap);
+     for(let i=0;i<6;i++){
+      const a=Math.PI+i*Math.PI/5;
+      const p=at(centerX,floor-4,size*(2.2+rnd(i,61)),size*(1.8+rnd(i,62)),a);
+      line(p,[centerX,floor-4],voidPal[i%2?3:5],snap*(.30+rnd(i,63)*.50));
+     }
+    }
+    for(let i=0;i<(heavy?20:12);i++){
+     const angle=i*tau/(heavy?20:12), reach=(heavy?104:69)*ripple*(.85+.24*rnd(i,65));
+     const y=(heavy?12:7)*ripple, a=life*(.38+rnd(i,66)*.61);
+     arc(centerX,floor+1,Math.max(1,reach),Math.max(1,y),angle,angle+.21,voidPal[heavy?3:2],a*.81,heavy?2:1);
+     arc(centerX,floor+1,Math.max(1,reach),Math.max(1,y*.89),angle+.03,angle+.16,voidPal[5],a*.66);
+     if(heavy&&i%3===0){
+      const q=at(centerX,floor+4,reach,y,angle),side=Math.sign(q[0]-centerX);
+      const bend=[q[0]+side*5,q[1]-2],end=[q[0]+side*(9+rnd(i,68)*10),q[1]+1];
+      line(q,bend,voidPal[4],a*.83);
+      line(bend,end,voidPal[3],a*.69);
+     }
+    }
+    for(let i=0;i<(heavy?14:7);i++){
+     const s=i%2?-1:1, x=centerX+s*(5+53*rnd(i,70))*ripple;
+     const y=floor-3-(4+17*rnd(i,71))*Math.sin(ripple*2.3);
+     const a=life*(.46+rnd(i,72)*.49);
+     if(heavy&&i%5===0)drawRock(x,y,a*3.0,i+t,i+83,centerX,floor,a);
+     else dot(x,y,0,voidPal[i%4===0?5:3],a);
+    }
+   }
+
+   SpecialPreview.register('blackhole',{draw:drawOpen});
+   SpecialPreview.register('blackholeHold',{draw:drawHold});
+   SpecialPreview.register('blackholeCollapse',{draw:drawCollapse});
+
+  })();
+
+  /* Death special spell preview: pure procedural 16-bit Canvas 2D reconstruction. */
+  (()=>{
+   const {
+    tau,clamp,step,ease,fade,mix,mixPoint,rnd,at,
+    px,dot,line,path,poly,arc,wedge,spark,floor,g
+   }=SpecialPreview.helpers;
+
+   const death=['#1d1422','#301c32','#4a2748','#6c3c68','#9d6494','#d4b8c8','#f4e6f0'];
+   const voidInk='#0f0c14';
+
+   function pt(a,b,t){return [mix(a[0],b[0],t),mix(a[1],b[1],t)];}
+
+   function quad(p0,p1,p2,t){
+    const u=1-t;
+    return [
+     u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],
+     u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]
+    ];
+   }
+
+   function cubic(p0,p1,p2,p3,t){
+    const u=1-t,u2=u*u,t2=t*t;
+    return [
+     u2*u*p0[0]+3*u2*t*p1[0]+3*u*t2*p2[0]+t2*t*p3[0],
+     u2*u*p0[1]+3*u2*t*p1[1]+3*u*t2*p2[1]+t2*t*p3[1]
+    ];
+   }
+
+   function ribbon(pts,widths,c,alpha=1){
+    if(alpha<=0||pts.length<2)return;
+    const left=[],right=[];
+    for(let i=0;i<pts.length;i++){
+     const p=pts[i];
+     const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+     const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+     const nx=-dy/len,ny=dx/len,w=widths[i]*.5;
+     left.push([p[0]+nx*w,p[1]+ny*w]);
+     right.unshift([p[0]-nx*w,p[1]-ny*w]);
+    }
+    poly([...left,...right],c,alpha);
+   }
+
+   function drawHorizontalWisps(x0,x1,yBase,t,alpha){
+    if(alpha<=0)return;
+    const wisps=[
+     {yo:-1,amp:2.6,freq:1.25,w:3.2,phase:.2},
+     {yo:6,amp:2.1,freq:1.15,w:2.5,phase:2.3}
+    ];
+    for(const w of wisps){
+     const pts=[],rim=[],widths=[];
+     const n=16;
+     for(let i=0;i<=n;i++){
+      const u=i/n;
+      const xx=mix(x0,x1,u);
+      const wave=Math.sin(u*tau*w.freq-t*4.5+w.phase)*w.amp*Math.sin(u*Math.PI);
+      const yy=yBase+w.yo+wave;
+      pts.push([xx,yy]);
+      rim.push([xx,yy-w.w*.38*Math.sin(u*Math.PI)]);
+      widths.push(w.w*(.35+.65*Math.sin(u*Math.PI))*Math.sin(u*Math.PI));
+     }
+     ribbon(pts,widths,death[1],alpha*.9);
+     ribbon(pts,widths.map(v=>v*.5),death[0],alpha*.8);
+     for(let i=2;i<n-1;i++){
+      const s=Math.sin((i/n)*Math.PI);
+      if(s>.45)line(rim[i-1],rim[i],death[3],alpha*.55*s);
+     }
+    }
+   }
+
+   function drawGroundSigil(x,y,power,alpha,pillarAlpha,t){
+    if(alpha<=0)return;
+    const rx=44,ry=5.8;
+    // Soft necrotic floor wash & subtle vertical barrier aura
+    for(let k=0;k<3;k++){
+     const s=1-k*.22;
+     const pts=Array.from({length:28},(_,i)=>at(x,y-2-k*2,rx*s,ry*(1.4+k*.45),i*tau/28));
+     poly(pts,death[1+k],alpha*(.22+.22*power));
+    }
+    if(pillarAlpha>0){
+     // Soft vertical violet mist column behind target
+     for(let k=0;k<2;k++){
+      const w=26-k*8,h=38+k*10;
+      poly([[x-w,y-2],[x+w,y-2],[x+w*.7,y-h],[x-w*.7,y-h]],death[1+k],pillarAlpha*(.16+.12*power));
+     }
+    }
+
+    // Outer & inner crisp sigil ellipses
+    arc(x,y-1,rx,ry,0,tau,death[3],alpha*.85,1);
+    arc(x,y-1,rx,ry,0,tau,death[5],alpha*(.72+.26*power),1);
+    arc(x,y-1,rx*.76,ry*.74,0,tau,death[4],alpha*.62,1);
+    line([x-rx*.90,y-1],[x+rx*.90,y-1],death[4],alpha*.32);
+
+    // Left & right wing spikes + diamond beads
+    for(const dir of [-1,1]){
+     const tip=x+dir*(rx+7),node=x+dir*rx;
+     line([x+dir*(rx-5),y-1],[tip,y-1],death[6],alpha*(.76+.24*power));
+     px(node,y-2,death[6],2,2);
+     line([node-dir*2,y-4],[node-dir*2,y+2],death[4],alpha*.65);
+    }
+    // Back upper spike
+    line([x,y-ry-4],[x,y-ry+1],death[5],alpha*.8);
+    px(x,y-ry-1,death[6],1,2);
+
+    // Signature front hanging diamond & lance below floor
+    const fy=y+4;
+    line([x,y-3],[x,fy+5],death[6],alpha*(.8+.2*power));
+    poly([[x,fy-2],[x+3,fy+1],[x,fy+4],[x-3,fy+1]],voidInk,alpha*.9);
+    line([x,fy-2],[x+3,fy+1],death[5],alpha*.92);
+    line([x+3,fy+1],[x,fy+4],death[5],alpha*.92);
+    line([x,fy+4],[x-3,fy+1],death[5],alpha*.92);
+    line([x-3,fy+1],[x,fy-2],death[5],alpha*.92);
+    px(x,fy+1,death[6],1,1);
+
+    // Crisp outer barrier needles + flanking rune cross-sparks
+    if(pillarAlpha>0){
+     const pillars=[
+      {dx:-27,h:31,bright:.85},
+      {dx:-19,h:17,bright:.45},
+      {dx:20,h:22,bright:.60},
+      {dx:28,h:35,bright:.90}
+     ];
+     for(let i=0;i<pillars.length;i++){
+      const p=pillars[i],pxX=x+p.dx,baseY=y-2;
+      const h=p.h*(.82+.32*power)+Math.sin(t*8+i*1.7)*1.2;
+      line([pxX,baseY],[pxX,baseY-h],death[2],pillarAlpha*.48,2);
+      line([pxX,baseY],[pxX,baseY-h*.86],death[4],pillarAlpha*p.bright*.76);
+      line([pxX,baseY],[pxX,baseY-h*.46],death[6],pillarAlpha*p.bright*.88);
+     }
+     const pulse=.72+.28*Math.sin(t*13);
+     spark(x-25,y-14,2,death,pillarAlpha*.75*pulse);
+     spark(x+25,y-15,2,death,pillarAlpha*.75*pulse);
+    }
+   }
+
+   function drawUpperHalo(cx,cy,r,alpha,frag,t){
+    if(alpha<=0)return;
+    if(frag<.05){
+     // Three-quarter upper halo (open cleanly at bottom)
+     arc(cx,cy,r,r,.78,Math.PI*2-.78,death[3],alpha*.55,2);
+     arc(cx,cy,r,r,.68,Math.PI*2-.68,death[5],alpha*.92,1);
+     arc(cx,cy,r*.97,r*.97,-Math.PI*.84,-Math.PI*.16,death[6],alpha*.78,1);
+     // Top vertical lance & ring diamond
+     const topY=cy-r;
+     line([cx,topY+7],[cx,topY-13],death[4],alpha*.75,2);
+     line([cx,topY+6],[cx,topY-14],death[6],alpha*.96,1);
+     poly([[cx,topY-3],[cx+2,topY],[cx,topY+3],[cx-2,topY]],death[6],alpha*.96);
+     // Diagonal piercing cross-rays (~10:30 & ~1:30)
+     for(const dir of [-1,1]){
+      const a=-Math.PI*.5+dir*.78;
+      line(at(cx,cy,r*.70,r*.70,a),at(cx,cy,r+11,r+11,a),death[4],alpha*.65,1);
+      line(at(cx,cy,r*.85,r*.85,a),at(cx,cy,r+9,r+9,a),death[6],alpha*.94,1);
+     }
+     // Subtle vertical drop needles on outer halo flanks
+     for(const dir of [-1,1]){
+      const sx=cx+dir*(r-1);
+      line([sx,cy+3],[sx,cy+14],death[4],alpha*.46);
+      line([sx,cy+4],[sx,cy+9],death[6],alpha*.62);
+     }
+    }else{
+     // Fragmented dissolving upper halo for dissipation
+     const gap=frag*.42;
+     const segs=[
+      [-Math.PI*.90,-Math.PI*.66+gap*.08],
+      [-Math.PI*.40-gap*.08,-Math.PI*.12],
+      [-Math.PI*1.12,-Math.PI*1.02],
+      [-Math.PI*.02,Math.PI*.13]
+     ];
+     for(const [a0,a1] of segs){
+      arc(cx,cy,r,r,a0,a1,death[4],alpha*.65,1);
+      arc(cx,cy,r,r,a0+.05,a1-.05,death[6],alpha*.45,1);
+     }
+     const topY=cy-r;
+     line([cx,topY+4],[cx,topY-9],death[4],alpha*.72);
+     line([cx,topY+2],[cx,topY-5],death[6],alpha*.9);
+     px(cx,topY,death[6],1,2);
+     line([cx,cy+r-3],[cx,cy+r+5],death[4],alpha*.48);
+     for(let i=0;i<10;i++){
+      const a=-Math.PI*1.15+rnd(i,4)*Math.PI*1.3;
+      const d=r*(.75+rnd(i,7)*.55)+frag*4;
+      const p=at(cx,cy,d,d,a);
+      const tw=.4+.6*Math.abs(Math.sin(t*12+i*2.1));
+      px(p[0],p[1],i%3===0?death[6]:death[4],1,1);
+      if(i%4===0)dot(p[0],p[1],0,death[5],alpha*tw);
+     }
+    }
+   }
+
+   function drawSkullAndHood(cx,cy,scale,peakAmt,alpha){
+    if(alpha<=0)return;
+    const s=pts=>pts.map(([x,y])=>[cx+x*scale,cy+y*scale]);
+
+    // Lower ragged shroud tendrils (prominent in anticipation, merges behind cloak at peak)
+    const bustAlpha=alpha*(1-.42*peakAmt);
+    const drips=[
+     [[-12,6],[-17,18],[-11,28],[-7,15]],
+     [[-5,9],[-7,29],[-1,38],[3,23]],
+     [[3,8],[7,27],[12,18],[8,7]],
+     [[11,6],[17,17],[13,25],[8,12]]
+    ];
+    for(let i=0;i<drips.length;i++){
+     poly(s(drips[i]),i%2?death[1]:death[0],bustAlpha*.92);
+    }
+    line([cx-1*scale,cy+12*scale],[cx-1*scale,cy+34*scale],death[3],bustAlpha*.48);
+
+    // Outer hooded cowl silhouette with dramatic left brow flare & right horn
+    const hoodOuter=[
+     [1,-21],[7,-16],[12,-19],[10,-10],[16,3],[12,11],[4,14],
+     [-4,14],[-14,11],[-20,5],[-14,-8],[-7,-16]
+    ];
+    poly(s(hoodOuter),death[1],alpha);
+
+    // Deep shadow void under hood overhang
+    const hoodVoid=[
+     [0,-12],[6,-8],[9,0],[7,9],[0,13],[-6,9],[-8,0],[-5,-8]
+    ];
+    poly(s(hoodVoid),voidInk,alpha);
+
+    // Layered hood rim-light folds (strong bright bone-mauve cowl edge)
+    poly(s([[0,-20],[-7,-15],[-13,-8],[-19,5],[-13,4],[-9,-6],[-3,-14]]),death[2],alpha*.94);
+    poly(s([[1,-21],[7,-16],[12,-19],[10,-11],[6,-13],[2,-17]]),death[3],alpha*.92);
+    poly(s([[-8,-9],[-1,-13],[5,-9],[2,-6],[-6,-5]]),death[2],alpha*.88);
+    const rimPts=s([[-16,2],[-12,-8],[-6,-15],[0,-20],[7,-16],[11,-18]]);
+    for(let i=1;i<rimPts.length;i++){
+     line(rimPts[i-1],rimPts[i],death[5],alpha*.95,i<4?2:1);
+     if(i<=3)line(rimPts[i-1],rimPts[i],death[6],alpha*(.45+.35*peakAmt),1);
+    }
+    px(cx+11*scale,cy-18*scale,death[6],1,2);
+
+    // Gaunt angular skull inside void (sharp brow, sculpted cheekbones, tapered jaw, no boxy teeth)
+    const cranium=[
+     [0,-8.5],[4.6,-5.8],[5.4,-1],[4.2,2.6],[2.2,6.2],[0,8.2],[-2.2,6.2],[-4.2,2.6],[-5.4,-1],[-4.6,-5.8]
+    ];
+    poly(s(cranium),death[2],alpha*.98);
+    // Sculpted brow & angular cheekbones
+    poly(s([[-4.2,-5.5],[0,-7.8],[4.2,-5.5],[3.4,-2.5],[0,-1.8],[-3.4,-2.5]]),death[4],alpha*.90);
+    line([cx-3.2*scale,cy-6.0*scale],[cx,cy-7.4*scale],death[5],alpha*.85);
+    line([cx,cy-7.4*scale],[cx+3.2*scale,cy-6.0*scale],death[5],alpha*.85);
+    poly(s([[-5.0,-.4],[-1.5,.2],[-1.6,2.8],[-3.8,2.8]]),death[5],alpha*.92);
+    poly(s([[1.5,.2],[5.0,-.4],[3.8,2.8],[1.6,2.8]]),death[5],alpha*.92);
+    // Deep sunken triangular eye sockets + piercing slanted pale-ivory eyes
+    poly(s([[-4.3,-2.3],[-.9,-1.2],[-1.3,1.0],[-3.9,.7]]),voidInk,alpha);
+    poly(s([[.9,-1.2],[4.3,-2.3],[3.9,.7],[1.3,1.0]]),voidInk,alpha);
+    line([cx-3.2*scale,cy-.9*scale],[cx-1.5*scale,cy-.3*scale],death[6],alpha*.98);
+    line([cx+1.5*scale,cy-.3*scale],[cx+3.2*scale,cy-.9*scale],death[6],alpha*.98);
+    if(peakAmt>.25){
+     dot(cx-2.3*scale,cy-.6*scale,1,death[4],alpha*.42);
+     dot(cx+2.3*scale,cy-.6*scale,1,death[4],alpha*.42);
+    }
+    // Sharp nasal slit & jagged tapered skull mouth (dark shadow + subtle fang notches)
+    poly(s([[0,.8],[.9,2.6],[-.9,2.6]]),voidInk,alpha);
+    poly(s([[-2.4,4.0],[-1.2,4.8],[0,4.0],[1.2,4.8],[2.4,4.0],[1.6,6.8],[0,7.8],[-1.6,6.8]]),voidInk,alpha);
+    line([cx-1.9*scale,cy+4.0*scale],[cx,cy+4.2*scale],death[4],alpha*.75);
+    line([cx,cy+4.2*scale],[cx+1.9*scale,cy+4.0*scale],death[4],alpha*.75);
+   }
+
+   function drawCloakWings(cx,cy,wingAmt,alpha,t){
+    if(alpha<=0||wingAmt<=0.02)return;
+    const w=ease(wingAmt);
+
+    // Central tattered torso drapes behind scythe shaft
+    const torsoDrape=[
+     [cx-14*w,cy+12],[cx+12*w,cy+12],[cx+16*w,cy+34],
+     [cx+9*w,cy+54],[cx+3*w,cy+39],[cx-2*w,cy+58],
+     [cx-8*w,cy+41],[cx-15*w,cy+56],[cx-20*w,cy+36]
+    ];
+    poly(torsoDrape,death[0],alpha*.94);
+    poly([
+     [cx-10*w,cy+14],[cx+8*w,cy+14],[cx+6*w,cy+34],[cx-2*w,cy+46],[cx-12*w,cy+33]
+    ],death[1],alpha*.75);
+
+    // Smooth scalloped tattered cloak ribbons sweeping left over the mage
+    const ribbons=[
+     {
+      top:[[cx-8,cy+6],[cx-34*w,cy-4],[cx-68*w,cy-2],[cx-98*w,cy+13]],
+      bot:[[cx-98*w,cy+13],[cx-80*w,cy+16],[cx-88*w,cy+25],[cx-68*w,cy+21],[cx-72*w,cy+31],[cx-48*w,cy+21],[cx-16*w,cy+16]],
+      fill:death[1],rim:death[3]
+     },
+     {
+      top:[[cx-10,cy+10],[cx-32*w,cy+6],[cx-62*w,cy+14],[cx-90*w,cy+34]],
+      bot:[[cx-90*w,cy+34],[cx-74*w,cy+31],[cx-82*w,cy+43],[cx-62*w,cy+36],[cx-66*w,cy+49],[cx-48*w,cy+37],[cx-40*w,cy+46],[cx-14*w,cy+22]],
+      fill:death[2],rim:death[4]
+     },
+     {
+      top:[[cx-12,cy+16],[cx-30*w,cy+18],[cx-48*w,cy+31],[cx-60*w,cy+48]],
+      bot:[[cx-60*w,cy+48],[cx-44*w,cy+42],[cx-36*w,cy+54],[cx-26*w,cy+38],[cx-10*w,cy+31]],
+      fill:death[1],rim:death[3]
+     }
+    ];
+
+    for(let k=0;k<ribbons.length;k++){
+     const R=ribbons[k];
+     const fl=Math.sin(t*8+k*1.6)*1.1*w;
+     const topPts=[];
+     for(let i=0;i<=12;i++){
+      const u=i/12;
+      const p=cubic(R.top[0],R.top[1],R.top[2],R.top[3],u);
+      topPts.push([p[0],p[1]+u*fl]);
+     }
+     const botPts=R.bot.map(([bx,by],i)=>[bx,by+(i>0?fl:0)]);
+     poly([...topPts,...botPts],R.fill,alpha*.93);
+     for(let i=1;i<topPts.length;i++){
+      line(topPts[i-1],topPts[i],R.rim,alpha*.72);
+     }
+    }
+    poly([
+     [cx-10,cy+12],[cx-36*w,cy+12],[cx-56*w,cy+20],[cx-28*w,cy+23],[cx-12,cy+20]
+    ],voidInk,alpha*.78);
+
+    // Right cloak wing curving down-right behind collar
+    const rightTop=[];
+    for(let i=0;i<=10;i++){
+     rightTop.push(cubic([cx+9,cy+7],[cx+26*w,cy+13],[cx+42*w,cy+26],[cx+52*w,cy+43],i/10));
+    }
+    poly([...rightTop,[cx+40*w,cy+36],[cx+34*w,cy+47],[cx+22*w,cy+31],[cx+10,cy+22]],death[1],alpha*.9);
+    for(let i=1;i<rightTop.length;i++){
+     line(rightTop[i-1],rightTop[i],death[3],alpha*.72);
+    }
+   }
+
+   function drawScytheAndSlash(targetX,y,cx,cy,slashProg,peakGlow,alpha){
+    if(alpha<=0)return;
+    const s=ease(slashProg);
+
+    const tail=[cx-36,cy+11];
+    const collar=[mix(cx+18,cx+26,s),mix(cy+22,cy+35,s)];
+    const hand=pt(tail,collar,.44);
+
+    // Sweeping outer dark-plum & ivory motion-trail ribbons (behind blade)
+    const wakeAlpha=alpha*(.42+.58*peakGlow);
+    if(wakeAlpha>.02){
+     const arcs=[
+      {c0:[cx+14,cy+10],c1:[cx+56,cy+32],c2:[targetX+72,y-24],c3:[targetX+14,y-8],w:7.5,col:death[1],a:.88},
+      {c0:[cx+20,cy+15],c1:[cx+54,cy+35],c2:[targetX+66,y-20],c3:[targetX+20,y-11],w:4.5,col:death[2],a:.90},
+      {c0:[collar[0]+6,collar[1]+2],c1:[targetX+48,y-48],c2:[targetX+62,y-20],c3:[targetX+4,y-10],w:2.6,col:death[4],a:.78}
+     ];
+     for(const a of arcs){
+      const pts=[],ws=[];
+      for(let i=0;i<=22;i++){
+       const u=i/22;
+       pts.push(cubic(a.c0,a.c1,a.c2,a.c3,u));
+       ws.push(a.w*Math.sin(u*Math.PI));
+      }
+      ribbon(pts,ws,a.col,wakeAlpha*a.a);
+     }
+     for(let i=0;i<22;i++){
+      const u=i/22;
+      const p=cubic([cx+22,cy+12],[cx+60,cy+32],[targetX+70,y-22],[targetX+18,y-7],u);
+      if(i%3===0){
+       const q=cubic([cx+22,cy+12],[cx+60,cy+32],[targetX+70,y-22],[targetX+18,y-7],Math.min(1,u+.10));
+       line(p,q,i%6===0?death[6]:death[4],wakeAlpha*.82);
+      }
+      const off=rnd(i,3)*8+2;
+      px(p[0]+off,p[1]-rnd(i,5)*5,i%4===0?death[4]:death[2],i%5===0?2:1,1);
+     }
+     // Tangential dark-violet speed wisps trailing along the outer scythe arc
+     for(const [u0,u1,off,w] of [[.18,.48,5,2.2],[.36,.72,7,2.6],[.58,.92,5,2.0]]){
+      const sPts=[],sW=[];
+      for(let k=0;k<=8;k++){
+       const uk=mix(u0,u1,k/8);
+       const p=cubic([cx+22,cy+12],[cx+60,cy+32],[targetX+70,y-22],[targetX+18,y-7],uk);
+       sPts.push([p[0]+off*(1-uk*.3),p[1]-off*.4]);
+       sW.push(w*Math.sin((k/8)*Math.PI));
+      }
+      ribbon(sPts,sW,death[2],wakeAlpha*.75);
+     }
+    }
+
+    // Scythe shaft
+    line([tail[0],tail[1]+1],[collar[0],collar[1]+1],voidInk,alpha*.95,2);
+    line(tail,collar,death[2],alpha*.95,2);
+    line([tail[0],tail[1]-.5],[collar[0],collar[1]-.5],death[5],alpha*.9,1);
+    line(pt(tail,collar,.32),pt(tail,collar,.86),death[6],alpha*.9,1);
+
+    // Reaper's gripping sleeve & hand
+    poly([
+     [hand[0]-5,hand[1]-4],[hand[0]+4,hand[1]-2],
+     [hand[0]+5,hand[1]+4],[hand[0]-3,hand[1]+4]
+    ],death[1],alpha);
+    line([hand[0]-3,hand[1]-3],[hand[0]+3,hand[1]-1],death[5],alpha*.9);
+
+    // Wide curved crescent scythe blade sweeping across the target
+    const tip=[mix(targetX+46,targetX-44,s),mix(y-74,y-6,s)];
+    const outC1=[collar[0]+31,collar[1]+15];
+    const outC2=[targetX+60,y-19];
+    const inC1=[collar[0]+20,collar[1]+22];
+    const inC2=[targetX+36,y-21];
+
+    const steps=28;
+    const outerPts=[],innerPts=[],midPts=[],edgePts=[];
+    for(let i=0;i<=steps;i++){
+     const u=i/steps;
+     const po=cubic(collar,outC1,outC2,tip,u);
+     const pi=cubic(collar,inC1,inC2,tip,u);
+     outerPts.push(po);
+     innerPts.push(pi);
+     midPts.push(pt(pi,po,.24));
+     edgePts.push(pt(pi,po,.66));
+    }
+
+    poly([...outerPts,...innerPts.slice().reverse()],death[2],alpha*.96);
+    poly([...outerPts,...midPts.slice().reverse()],death[5],alpha*.99);
+    poly([...outerPts,...edgePts.slice().reverse()],death[6],alpha*(.82+.18*peakGlow));
+    for(let i=1;i<=steps;i++){
+     const u=i/steps;
+     const edgeW=u>.08&&u<.88?2:1;
+     line(outerPts[i-1],outerPts[i],death[6],alpha,edgeW);
+     if(i%3===0)line(innerPts[i-1],innerPts[i],death[3],alpha*.75);
+    }
+    poly([
+     [collar[0]-2,collar[1]-2],[collar[0]+4,collar[1]-1],
+     [collar[0]+3,collar[1]+4],[collar[0]-2,collar[1]+3]
+    ],death[3],alpha);
+    px(collar[0]+1,collar[1],death[6],2,2);
+   }
+
+   function drawTargetAndReap(targetX,y,hit,cleavePeak){
+    if(cleavePeak>0){
+     dot(targetX,y-21,21,death[2],cleavePeak*.28);
+     dot(targetX+4,y-24,14,death[3],cleavePeak*.32);
+    }
+
+
+    if(cleavePeak>.04){
+     // Translucent dark-plum soul-echo shearing diagonally up-right
+     const sx=targetX+8*cleavePeak,sy=y-7*cleavePeak;
+     const soulUpper=[
+      [-5,-38],[2,-40],[6,-36],[5,-30],[11,-28],[17,-22],[14,-15],[10,-16],[11,-22],[4,-24],[-7,-24],[-11,-28],[-4,-30]
+     ].map(([a,b])=>[sx+a+hit*(-b)*.33,sy+b]);
+     poly(soulUpper,death[2],cleavePeak*.62);
+     for(let i=0;i<soulUpper.length;i++){
+      line(soulUpper[i],soulUpper[(i+1)%soulUpper.length],death[5],cleavePeak*.68);
+     }
+
+     // Diagonal reap cleave slash & crossing impact needles
+     line([targetX-22,y-13],[targetX+18,y-33],death[4],cleavePeak*.78,3);
+     line([targetX-26,y-11],[targetX+22,y-35],death[6],cleavePeak*.96,1);
+     line([targetX-21,y-29],[targetX-7,y-17],death[6],cleavePeak*.88,1);
+     line([targetX+5,y-39],[targetX+17,y-23],death[5],cleavePeak*.82,1);
+     spark(targetX+14,y-31,2,death,cleavePeak*.9);
+    }
+   }
+
+   function drawDissipationSmoke(targetX,y,smokeAmt,t){
+    if(smokeAmt<=0)return;
+    // 3 layered billowing violet S-curve smoke ribbons (#4a2748 / #6c3c68 / #9d6494)
+    const plumes=[
+     {
+      fn:u=>[targetX-14+Math.sin(u*Math.PI*2.15-t*2.1)*(15+4*u)-u*6, y-26-u*48],
+      baseW:13.5, n:24, rimSide:1
+     },
+     {
+      fn:u=>[targetX+14+u*34+Math.sin(u*Math.PI*1.6)*5, y-54+Math.sin(u*Math.PI*2.0-t*1.9)*9+u*16],
+      baseW:10.5, n:18, rimSide:-1
+     },
+     {
+      fn:u=>[targetX+20+u*22+Math.sin(u*Math.PI*1.4)*3, y-24+Math.sin(u*tau-t*1.5)*4.5-u*8],
+      baseW:7.5, n:14, rimSide:1
+     }
+    ];
+
+    for(const P of plumes){
+     const pts=[],ws=[];
+     for(let i=0;i<=P.n;i++){
+      const u=i/P.n;
+      pts.push(P.fn(u));
+      const pinch=.52+.48*Math.sin(u*Math.PI*2.4);
+      ws.push((2.2+P.baseW*Math.sin(u*Math.PI))*pinch);
+     }
+     ribbon(pts,ws,death[2],smokeAmt*.88);
+     ribbon(pts,ws.map(v=>v*.66),death[3],smokeAmt*.86);
+     ribbon(pts,ws.map(v=>v*.34),death[4],smokeAmt*.72);
+     for(let i=2;i<P.n-2;i++){
+      if(i%2===0){
+       const p=pts[i],q=pts[i+1];
+       line(
+        [p[0]+ws[i]*.36*P.rimSide,p[1]],
+        [q[0]+ws[i+1]*.36*P.rimSide,q[1]],
+        death[4],smokeAmt*.72
+       );
+      }
+     }
+    }
+    spark(targetX+34,y-27,2,death,smokeAmt*.85);
+    dot(targetX-20,y-29,1,death[5],smokeAmt*.75);
+    px(targetX+12,y-44,death[5],1,1);
+   }
+
+   function draw(t){
+    const mageX=96,targetX=186,y=floor;
+
+    // Timeline phases: poses = [0.22 (Anticipation), 0.50 (Peak), 0.84 (Dissipation)]
+    const appear=ease(step(t,.00,.14));
+    const rise=ease(step(t,.24,.44));
+    const recede=ease(step(t,.55,.74));
+    const cleavePeak=ease(step(t,.40,.50))*fade(t,.52,.66);
+    const hit=cleavePeak*.60;
+
+    const sigilAlpha=appear*fade(t,.86,1.00)*(.65+.35*fade(t,.56,.82));
+    const pillarAlpha=appear*fade(t,.54,.74);
+    const hWispAlpha=appear*fade(t,.28,.40)*.95 + ease(step(t,.72,.80))*fade(t,.88,1.00)*.75;
+
+    const haloY=mix(y-72,y-94,rise*(1-recede*.85));
+    const haloR=mix(21,27,rise*(1-recede*.75));
+    const haloFrag=step(t,.64,.78);
+    const haloAlpha=ease(step(t,.04,.18))*fade(t,.85,1.00)*(1-.36*haloFrag);
+
+    const reaperAlpha=ease(step(t,.07,.20))*fade(t,.54,.72);
+    const reaperScale=mix(.68,1.02,rise);
+    const reaperY=mix(y-68,y-93,rise);
+    const wingAmt=ease(step(t,.25,.46))*fade(t,.55,.70);
+
+    const slashWindow=ease(step(t,.35,.43))*fade(t,.54,.64);
+    const slashProg=step(t,.37,.52);
+    const smokeAmt=ease(step(t,.56,.74))*fade(t,.87,1.00);
+
+    drawGroundSigil(targetX,y,cleavePeak,sigilAlpha,pillarAlpha,t);
+    drawUpperHalo(targetX,haloY,haloR,haloAlpha,haloFrag,t);
+    drawCloakWings(targetX,reaperY,wingAmt,reaperAlpha,t);
+    drawSkullAndHood(targetX,reaperY,reaperScale,cleavePeak,reaperAlpha);
+
+
+    drawHorizontalWisps(mageX+26,targetX-28,y-31,t,hWispAlpha);
+
+    drawTargetAndReap(targetX,y,hit,cleavePeak);
+
+    if(slashWindow>0){
+     drawScytheAndSlash(targetX,y,targetX,reaperY,slashProg,cleavePeak,slashWindow);
+    }
+
+    drawDissipationSmoke(targetX,y,smokeAmt,t);
+   }
+
+   function drawDevastation(t){
+    draw(t);
+    const x=186,y=floor;
+    const charge=ease(step(t,.17,.39))*fade(t,.41,.54);
+    const hit=ease(step(t,.36,.49))*fade(t,.52,.70);
+    const recoil=ease(step(t,.49,.67)), drift=fade(t,.63,.99);
+
+    // A second, dim edge hugs the same cleave, then breaks into fragments.
+    for(let i=0;i<12;i++){
+     const a=Math.PI*.74+i*.26, r=14+44*recoil+rnd(i,102)*4;
+     const p=at(x,y-24,r,r*.61,a);
+     if(p[1]>y+1)continue;
+     if(hit>.01){
+      arc(x,y-24,r,r*.61,a-.14,a+.12,death[3],hit*.56,3);
+      arc(x,y-24,r,r*.61,a-.11,a+.09,death[5],hit*.86);
+     }
+     const side=i%2?-1:1, gap=2+rnd(i,104)*5;
+     const shard=[[p[0]-side*gap,p[1]+3],p,[p[0]+side*gap*.6,p[1]-gap*.3]];
+     poly(shard,death[3+i%2],recoil*drift*(.43+.49*rnd(i,103)));
+    }
+    for(const side of [-1,1])for(let i=0;i<6;i++){
+     const d=(13+i*7+rnd(i,106)*10)*recoil, yy=y+1+rnd(i,107)*8;
+     const p=[x+side*d,yy],q=[p[0]+side*5,yy-1],end=[q[0]+side*(7+i),yy+2];
+     line(p,q,death[4],hit*.60+recoil*drift*.45);
+     line(q,end,death[2],recoil*drift*.71);
+     if(i%3===0)dot(p[0]-side*2,yy-6,0,death[5],drift*recoil*.63);
+    }
+    if(charge>.01)arc(x,y-2,28,5,Math.PI*.13,Math.PI*.90,death[4],charge*.61);
+   }
+
+   SpecialPreview.register('death',{draw});
+   SpecialPreview.register('deathDevastation',{draw:drawDevastation});
+  })();
+
+  /* Procedural 16-bit Canvas 2D reconstruction of the `timestop` special spell. */
+  (() => {
+   const {
+    tau, clamp, step, ease, fade, mix, mixPoint, rnd, at,
+    px, dot, line, path, poly, arc, wedge, spark, floor, g
+   } = SpecialPreview.helpers;
+
+   const chrono = ['#16233d', '#1c3866', '#28589c', '#4584d4', '#79b7f6', '#bde4ff', '#f3faff'];
+   const magePal = ['#111521', '#1a2132', '#26324c', '#415c87', '#79b7f6', '#bde4ff', '#f3faff'];
+
+   function drawBrokenArc(cx, cy, rx, ry, from, to, segments, color, alpha, width, seed, gapFrac) {
+    if (alpha <= 0.01) return;
+    const span = to - from;
+    for (let i = 0; i < segments; i++) {
+     if (rnd(i + seed * 17, 1) < gapFrac) continue;
+     const a0 = from + (i / segments) * span;
+     const jitter = (rnd(i + seed * 17, 2) - 0.5) * 0.03;
+     const len = (span / segments) * (0.72 + 0.24 * rnd(i + seed * 17, 3));
+     arc(cx, cy, rx, ry, a0 + jitter, a0 + jitter + len, color, alpha, width);
+    }
+   }
+
+   function drawChronoWedge(cx, cy, rOuter, rInner, a, halfW, alpha) {
+    if (alpha <= 0.01) return;
+    const tip = at(cx, cy, rInner, rInner, a);
+    const baseMid = at(cx, cy, rOuter, rOuter, a);
+    const nx = Math.sin(a) * halfW;
+    const ny = -Math.cos(a) * halfW;
+    const bL = [baseMid[0] + nx, baseMid[1] + ny];
+    const bR = [baseMid[0] - nx, baseMid[1] - ny];
+    poly([tip, bL, baseMid], chrono[6], alpha * 0.96);
+    poly([tip, baseMid, bR], chrono[4], alpha * 0.90);
+    line(tip, bL, chrono[5], alpha * 0.72);
+    line(tip, bR, chrono[2], alpha * 0.65);
+   }
+
+   function drawCrystalShard(cx, cy, len, width, angle, alpha, dissolve, seed) {
+    if (alpha <= 0.01) return;
+    const dir = [Math.cos(angle), Math.sin(angle)];
+    const perp = [-Math.sin(angle), Math.cos(angle)];
+    const tip = [cx + dir[0] * len, cy + dir[1] * len];
+    const tail = [cx - dir[0] * len * 0.62, cy - dir[1] * len * 0.62];
+    const sideA = [cx + perp[0] * width, cy + perp[1] * width];
+    const sideB = [cx - perp[0] * width, cy - perp[1] * width];
+    const solidAlpha = alpha * fade(dissolve, 0.05, 0.58);
+
+    if (solidAlpha > 0.02) {
+     poly([tip, sideA, tail], chrono[5], solidAlpha * 0.92);
+     poly([tip, tail, sideB], chrono[3], solidAlpha * 0.90);
+     line(tip, tail, chrono[6], solidAlpha * 0.85);
+     line(tip, sideA, chrono[6], solidAlpha * 0.92);
+     line(sideA, tail, chrono[4], solidAlpha * 0.75);
+     line(tip, sideB, chrono[4], solidAlpha * 0.72);
+     line(sideB, tail, chrono[2], solidAlpha * 0.68);
+    }
+
+    if (dissolve > 0.04) {
+     const edgeAlpha = alpha * (1 - dissolve * 0.50);
+     line(tip, sideA, chrono[5], edgeAlpha * 0.82);
+     line(sideA, tail, chrono[4], edgeAlpha * 0.62);
+     line(tip, sideB, chrono[4], edgeAlpha * 0.65);
+     line(sideB, tail, chrono[3], edgeAlpha * 0.52);
+     for (let i = 0; i < 18; i++) {
+      const u = rnd(i, seed * 7 + 1);
+      const v = (rnd(i, seed * 7 + 2) - 0.5) * 2;
+      const drift = dissolve * (1.5 + rnd(i, seed * 7 + 3) * 5);
+      const pxX = mix(tail[0], tip[0], u) + perp[0] * width * v * (1 - Math.abs(u - 0.35)) + dir[0] * drift;
+      const pxY = mix(tail[1], tip[1], u) + perp[1] * width * v * (1 - Math.abs(u - 0.35)) + dir[1] * drift;
+      px(pxX, pxY, i % 3 === 0 ? chrono[6] : chrono[4], 1, 1);
+     }
+    }
+   }
+
+
+
+   function drawOrb(ox, oy, presence, peak, gather, t) {
+    if (presence <= 0.01) return;
+    const pulse = 0.88 + 0.12 * Math.sin(t * 26);
+    const power = clamp(0.42 + 0.55 * gather + 0.35 * peak) * presence;
+    const rBase = (2.2 + 2.0 * gather + 1.8 * peak) * pulse;
+
+    dot(ox, oy, rBase + 10, chrono[1], power * 0.20);
+    dot(ox, oy, rBase + 5, chrono[2], power * 0.34);
+    dot(ox, oy, rBase + 2, chrono[3], power * 0.58);
+    dot(ox, oy, rBase, chrono[4], power * 0.88);
+    dot(ox, oy, Math.max(1.5, rBase * 0.62), chrono[5], power * 0.96);
+    dot(ox, oy, Math.max(1, rBase * 0.35), chrono[6], power);
+
+    const rays = 14;
+    for (let i = 0; i < rays; i++) {
+     const a = (i / rays) * tau + rnd(i, 41) * 0.18 + t * 0.40;
+     const len = (5 + rnd(i, 42) * 9) * (0.55 + 0.45 * gather + 0.35 * peak);
+     line(at(ox, oy, 2, 2, a), at(ox, oy, len, len, a), i % 3 === 0 ? chrono[6] : chrono[4], power * (0.35 + 0.42 * rnd(i, 43)));
+    }
+    spark(ox, oy, Math.round(3 + 3 * peak + 2 * gather), chrono, power);
+   }
+
+   function drawTaperedStreak(y, x0, x1, core0, core1, strength, w) {
+    if (strength <= 0.01) return;
+    const f0 = mix(x0, core0, 0.25);
+    const f1 = mix(x1, core1, 0.25);
+    const m0 = mix(x0, core0, 0.58);
+    const m1 = mix(x1, core1, 0.58);
+    line([x0, y], [x1, y], chrono[2], strength * 0.14, w);
+    line([f0, y], [f1, y], chrono[3], strength * 0.30, w + 1);
+    line([m0, y], [m1, y], chrono[4], strength * 0.64, w);
+    line([core0, y], [core1, y], chrono[6], strength * 0.86, 1);
+   }
+
+   function drawTimeStreaks(cx, cy, R, orbX, orbY, peak, presence, t) {
+    if (presence <= 0.01) return;
+    const wispAlpha = presence * (0.26 + 0.28 * peak);
+    drawTaperedStreak(orbY, 64, 246, orbX + 8, 198, wispAlpha * 0.50, 1);
+    drawTaperedStreak(floor - 16, 102, 224, 134, 194, wispAlpha * 0.30, 1);
+
+    if (peak <= 0.02) return;
+
+    // Feathered, staggered horizontal time-slice streaks localized around the mage-to-target band
+    const bands = [
+     { y: 94, x0: 76, x1: 228, c0: 118, c1: 186, str: 0.38, w: 1 },
+     { y: 99, x0: 44, x1: 274, c0: 96, c1: 222, str: 0.72, w: 1 },
+     { y: 103, x0: 84, x1: 248, c0: 122, c1: 204, str: 0.66, w: 1 },
+     { y: 107, x0: 52, x1: 268, c0: 94, c1: 228, str: 0.88, w: 2 },
+     { y: 112, x0: 66, x1: 214, c0: 102, c1: 174, str: 0.56, w: 1 },
+     { y: 117, x0: 104, x1: 262, c0: 146, c1: 226, str: 0.74, w: 1 },
+     { y: 122, x0: 62, x1: 244, c0: 112, c1: 206, str: 0.52, w: 1 },
+     { y: 128, x0: 86, x1: 218, c0: 128, c1: 186, str: 0.36, w: 1 }
+    ];
+    for (let i = 0; i < bands.length; i++) {
+     const b = bands[i];
+     const shift = Math.sin(t * 12 + i * 2.1) * 3;
+     drawTaperedStreak(b.y, b.x0 + shift, b.x1 + shift * 0.6, b.c0 + shift, b.c1 + shift, peak * b.str, b.w);
+    }
+    // Short localized velocity glints near orb and frozen target
+    drawTaperedStreak(orbY - 2, 72, 134, 92, 114, peak * 0.62, 1);
+    drawTaperedStreak(floor - 21, 186, 254, 212, 236, peak * 0.56, 1);
+   }
+
+   function draw(t) {
+    const gather = ease(step(t, 0.0, 0.25));
+    const expand = ease(step(t, 0.28, 0.48));
+    const peak = expand * fade(t, 0.56, 0.78);
+    const dissipate = step(t, 0.58, 0.98);
+    const out = fade(t, 0.72, 1.0);
+    const presence = ease(t / 0.10) * out;
+
+    const mageX = 72;
+    const targetX = 228;
+    const orbX = mageX + 23;
+    const orbY = floor - 31;
+
+    const cx = 160;
+    const cy = mix(96, 74, expand) + 14 * ease(dissipate);
+    const R = mix(54, 64, expand) - 10 * ease(dissipate);
+
+    // Subtle cool midnight-blue temporal field atmosphere
+    if (presence > 0.01) {
+     g.fillStyle = '#0d1930';
+     g.globalAlpha = 0.20 * presence + 0.22 * peak;
+     g.fillRect(0, 0, 320, 180);
+     g.globalAlpha = 1;
+    }
+
+    // Floor temporal reflection line & shallow elliptical ground reflection (ring itself stays above floor)
+    const dyFloor = floor - cy;
+    const clipped = R > dyFloor + 0.5;
+    const halfAngle = clipped ? Math.acos(clamp(dyFloor / R)) : 0;
+    const upperFrom = Math.PI * 0.5 + halfAngle;
+    const upperTo = Math.PI * 2.5 - halfAngle;
+
+    if (presence > 0.01) {
+     const floorAlpha = presence * (0.60 + 0.38 * peak);
+     line([14, floor], [306, floor], chrono[3], floorAlpha * 0.52, 1);
+     line([mageX - 18, floor], [targetX + 20, floor], chrono[4], floorAlpha * 0.74, 1);
+
+     const groundRx = clipped ? Math.sqrt(Math.max(0, R * R - dyFloor * dyFloor)) : R * 0.55;
+     const groundFade = presence * (1 - peak * 0.65);
+     if (groundFade > 0.03) {
+      drawBrokenArc(cx, floor + 1, groundRx, 6.5, 0.14, Math.PI - 0.14, 5, chrono[4], groundFade * 0.78, 2, 5, 0.30);
+      drawBrokenArc(cx, floor + 1, groundRx, 6.5, 0.20, Math.PI - 0.20, 5, chrono[6], groundFade * 0.70, 1, 6, 0.44);
+     }
+
+     if (clipped) {
+      for (const s of [-1, 1]) {
+       const pxX = cx + s * groundRx;
+       dot(pxX, floor, 3 + 2 * peak, chrono[3], floorAlpha * 0.34);
+       line([pxX - 6, floor], [pxX + 6, floor], chrono[6], floorAlpha * 0.88, 1);
+       spark(pxX, floor, 1, chrono, floorAlpha * 0.82);
+      }
+     }
+     // Peak 6 o'clock contact flare right on floor=139
+     if (peak > 0.10) {
+      dot(cx, floor, 6 * peak, chrono[3], peak * 0.45);
+      line([cx - 26 * peak, floor], [cx + 26 * peak, floor], chrono[5], peak * 0.90, 1);
+      line([cx - 12 * peak, floor], [cx + 12 * peak, floor], chrono[6], peak * 0.96, 2);
+      spark(cx, floor, Math.round(2 + 2 * peak), chrono, peak * 0.92);
+     }
+    }
+
+    // Main clock dial ring (clamped above floor=139; 6 o'clock rests cleanly at floor during Peak)
+    if (presence > 0.01) {
+     if (peak > 0.08) {
+      arc(cx, cy, R, R, upperFrom, upperTo, chrono[2], peak * 0.42, 6);
+      arc(cx, cy, R, R, upperFrom, upperTo, chrono[4], peak * 0.90, 2);
+      arc(cx, cy, R, R, upperFrom, upperTo, chrono[6], peak * 0.96, 1);
+      const innerFrom = R - 4 > dyFloor + 0.5 ? Math.PI * 0.5 + Math.acos(clamp(dyFloor / (R - 4))) : upperFrom;
+      const innerTo = R - 4 > dyFloor + 0.5 ? Math.PI * 2.5 - Math.acos(clamp(dyFloor / (R - 4))) : upperTo;
+      arc(cx, cy, R - 4, R - 4, innerFrom, innerTo, chrono[4], peak * 0.72, 1);
+      arc(cx, cy, R + 3, R + 3, upperFrom, upperTo, chrono[3], peak * 0.32, 1);
+     }
+
+     // Broken assembling/dissolving crescent ring arc (Anticipation & Dissipation)
+     const segAlpha = presence * (0.66 + 0.30 * (1 - peak)) * (1 - 0.18 * dissipate);
+     const gap = mix(0.18, 0.32, dissipate) * (1 - peak * 0.85);
+     drawBrokenArc(cx, cy, R, R, upperFrom, upperTo, 9, chrono[3], segAlpha * 0.55, 2, 1, gap);
+     drawBrokenArc(cx, cy, R, R, upperFrom, upperTo, 9, chrono[5], segAlpha * 0.92, 1, 1, gap);
+     drawBrokenArc(cx, cy, R, R, upperFrom, upperTo, 9, chrono[6], segAlpha * 0.78, 1, 2, gap + 0.16);
+     drawBrokenArc(cx, cy, R + 2, R + 2, upperFrom, upperTo, 12, chrono[3], segAlpha * 0.38, 1, 4, gap + 0.28);
+
+     // Radial chrono dial ticks (clipped to y <= floor)
+     if (peak > 0.10) {
+      const ticks = 60;
+      for (let i = 0; i < ticks; i++) {
+       const a = -Math.PI / 2 + (i / ticks) * tau;
+       const p1 = at(cx, cy, R + 1, R + 1, a);
+       if (p1[1] > floor) continue;
+       const isMajor = i % 5 === 0;
+       const tickAlpha = peak * (isMajor ? 0.90 : 0.65);
+       const len = isMajor ? 5 : 2;
+       line(at(cx, cy, R - len, R - len, a), p1, isMajor ? chrono[6] : chrono[4], tickAlpha);
+      }
+     }
+
+     // Inward-pointing triangular clock hour wedges (clipped above floor)
+     const hourSpecs = [
+      { h: 0, len: 14, w: 3.2, minPeak: 0 },
+      { h: 2, len: 11, w: 2.6, minPeak: 0 },
+      { h: 10, len: 11, w: 2.6, minPeak: 0 },
+      { h: 4, len: 10, w: 2.4, minPeak: 0.2 },
+      { h: 6, len: 14, w: 3.2, minPeak: 0.25 },
+      { h: 8, len: 10, w: 2.4, minPeak: 0.2 },
+      { h: 1, len: 7, w: 1.7, minPeak: 0.3 },
+      { h: 3, len: 8, w: 1.9, minPeak: 0.3 },
+      { h: 5, len: 7, w: 1.7, minPeak: 0.35 },
+      { h: 7, len: 7, w: 1.7, minPeak: 0.35 },
+      { h: 9, len: 8, w: 1.9, minPeak: 0.3 },
+      { h: 11, len: 7, w: 1.7, minPeak: 0.3 }
+     ];
+     for (let i = 0; i < hourSpecs.length; i++) {
+      const s = hourSpecs[i];
+      const vis = s.minPeak === 0
+       ? presence * (0.86 + 0.14 * peak) * (1 - 0.16 * dissipate)
+       : presence * step(peak, s.minPeak - 0.15, s.minPeak + 0.25);
+      if (vis <= 0.04) continue;
+      const a = -Math.PI / 2 + (s.h / 12) * tau;
+      const outerP = at(cx, cy, R - 1, R - 1, a);
+      if (outerP[1] > floor + 1) continue;
+      const scale = (0.64 + 0.36 * peak) * (1 - 0.16 * dissipate);
+      drawChronoWedge(cx, cy, R - 1, R - 1 - s.len * scale, a, s.w * (0.76 + 0.24 * peak), vis);
+     }
+
+     // Jagged fracture notches & splinters on the ring
+     const crackAngles = [-0.94, 2.22, -2.50];
+     for (let i = 0; i < crackAngles.length; i++) {
+      const cp = at(cx, cy, R, R, crackAngles[i]);
+      if (cp[1] > floor - 2) continue;
+      const cAlpha = presence * (0.55 + 0.45 * peak);
+      line([cp[0] - 3, cp[1] - 3], [cp[0] + 3, cp[1] + 3], '#0d1220', cAlpha, 2);
+      line([cp[0] - 2, cp[1] + 2], [cp[0] + 4, cp[1] - 4], chrono[5], cAlpha * 0.78);
+      px(cp[0] + 4, cp[1] - 5, chrono[6], 1, 1);
+     }
+    }
+
+    // Orbiting faceted diamond time-crystal shards (kept cleanly above floor)
+    const shardSpecs = [
+     { a: -0.78, dist: 11, len: 9.5, w: 3.2, rot: -0.75, keepFade: true },
+     { a: -2.42, dist: 12, len: 7.0, w: 2.5, rot: -2.40, keepFade: false },
+     { a: 2.38, dist: 11, len: 8.5, w: 3.0, rot: 2.35, keepFade: false },
+     { a: -0.14, dist: 11, len: 6.0, w: 2.1, rot: -0.12, keepFade: true }
+    ];
+    const shardVis = step(t, 0.33, 0.48) * out;
+    if (shardVis > 0.02) {
+     for (let i = 0; i < shardSpecs.length; i++) {
+      const sh = shardSpecs[i];
+      const vis = sh.keepFade ? shardVis : shardVis * fade(dissipate, 0.05, 0.38);
+      if (vis <= 0.02) continue;
+      const drift = sh.dist * (0.65 + 0.35 * peak) + 7 * dissipate;
+      const pos = at(cx, cy, R + drift, R + drift, sh.a);
+      if (pos[1] > floor - 4) continue;
+      drawCrystalShard(pos[0], pos[1], sh.len, sh.w, sh.rot, vis, dissipate, i + 1);
+     }
+    }
+
+    // Twinkling 4-point star sparkles & temporal dust motes (strictly above floor)
+    if (presence > 0.01) {
+     for (let i = 0; i < 28; i++) {
+      const a = rnd(i, 31) * tau + t * (i % 2 ? 0.15 : -0.12);
+      const rr = R * (0.18 + 0.78 * Math.sqrt(rnd(i, 32)));
+      const p = at(cx, cy, rr, rr * 0.85, a);
+      if (p[1] > floor - 3) continue;
+      const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(t * 11 + i * 1.7));
+      const sAlpha = presence * twinkle * (i < 16 ? 1 : 0.35 + 0.65 * peak);
+      if (i % 4 === 0) spark(p[0], p[1], i % 8 === 0 ? 2 : 1, chrono, sAlpha);
+      else dot(p[0], p[1], rnd(i, 33) > 0.84 ? 1 : 0, chrono[i % 3 === 0 ? 6 : 4], sAlpha);
+     }
+    }
+
+    // Small central temporal glint during Peak
+    if (peak > 0.15) {
+     spark(cx + 2, cy + 5, 2, chrono, peak * 0.78);
+     poly([[cx - 2, cy - 2], [cx + 2, cy - 4], [cx, cy + 1]], chrono[5], peak * 0.55);
+    }
+
+    // Horizontal time-slice warp beams
+    drawTimeStreaks(cx, cy, R, orbX, orbY, peak, presence, t);
+
+    // Mage hand chrono orb & starburst in front of hand
+    drawOrb(orbX, orbY, presence, peak, gather, t);
+   }
+
+   SpecialPreview.register('timestop', {
+    draw,
+    poses: [0.22, 0.50, 0.82],
+    ms: 1650
+   });
+  })();
+
+  /* Procedural 16-bit Canvas 2D renderer for the `ascension` special spell. */
+  (() => {
+   const {
+    tau, clamp, step, ease, fade, mix, rnd, at, px, dot, line, poly, arc, spark, floor, g
+   } = SpecialPreview.helpers;
+
+   const gold = ['#2e251c', '#5c482e', '#8d6e42', '#c49c5d', '#e7c37c', '#f8e2a8', '#fff7dc'];
+
+   function segLine(x0, y0, x1, y1, c, alpha, width = 1) {
+    if (alpha <= 0.01) return;
+    line([x0, y0], [x1, y1], c, alpha, width);
+   }
+
+   function drawCrown(cx, baseY, scale, alpha, t) {
+    if (alpha <= 0.01 || scale <= 0.05) return;
+    const s = scale;
+    const P = pts => pts.map(([dx, dy]) => [cx + dx * s, baseY + dy * s]);
+    const L = (x0, y0, x1, y1, c, a = 1, w = 1) =>
+     segLine(cx + x0 * s, baseY + y0 * s, cx + x1 * s, baseY + y1 * s, c, alpha * a, w);
+
+    // Soft layered radial haze (no sharp circular disc edge)
+    for (let i = 0; i < 4; i++) {
+     dot(cx, baseY - 12 * s, (30 - i * 5) * s, gold[2 + (i > 1 ? 1 : 0)], alpha * (0.045 + i * 0.018));
+    }
+
+    // Outer curved horns (left & right symmetric, deeply scalloped arches)
+    for (const dir of [-1, 1]) {
+     const shade = dir < 0 ? gold[4] : gold[3];
+     const inner = dir < 0 ? gold[5] : gold[4];
+     const dark = dir < 0 ? gold[2] : gold[1];
+     poly(P([
+      [dir * 18, -3], [dir * 26, -4], [dir * 30, -17], [dir * 27, -14],
+      [dir * 24, -9], [dir * 21, -8], [dir * 18, -6]
+     ]), shade, alpha);
+     poly(P([
+      [dir * 19, -3.5], [dir * 25, -4.5], [dir * 28.5, -14], [dir * 24, -8.5], [dir * 18.5, -5.5]
+     ]), inner, alpha * 0.85);
+     // Recessed horn shadow notch
+     poly(P([
+      [dir * 23, -7], [dir * 26, -8], [dir * 25, -4.5], [dir * 22, -4.5]
+     ]), dark, alpha * 0.72);
+     // Crisp horn rim & sharp tip
+     L(dir * 26, -4, dir * 30, -17, gold[6], 0.94);
+     L(dir * 30, -17, dir * 24, -9, gold[5], 0.86);
+     px(cx + dir * 30 * s, baseY - 17 * s, gold[6], 1, 1);
+    }
+
+    // Inner flanking spires with deep U-scalloped valleys
+    for (const dir of [-1, 1]) {
+     const main = dir < 0 ? gold[5] : gold[4];
+     const shadow = dir < 0 ? gold[3] : gold[2];
+     poly(P([
+      [dir * 8, -2.5], [dir * 20, -3.5], [dir * 19, -7], [dir * 15, -19],
+      [dir * 11.5, -10], [dir * 8.5, -6], [dir * 6, -4]
+     ]), main, alpha);
+     poly(P([
+      [dir * 15, -19], [dir * 16.5, -10], [dir * 19, -4], [dir * 14, -4]
+     ]), shadow, alpha * 0.78);
+     // Dark jewel cutout in each inner spire
+     poly(P([
+      [dir * 14.5, -10.5], [dir * 16, -8], [dir * 14.5, -5.5], [dir * 13, -8]
+     ]), gold[1], alpha * 0.9);
+     px(cx + dir * 14.5 * s, baseY - 8 * s, gold[5], 1, 1);
+     // Rim edge & scalloped valley cusp highlights
+     L(dir * 15, -19, dir * 11.5, -10, gold[6], 0.95);
+     L(dir * 15, -19, dir * 19, -7, gold[5], 0.82);
+     if (s > 0.65) {
+      px(cx + dir * 22 * s, baseY - 9 * s, gold[6], 1, 1);
+      px(cx + dir * 9.5 * s, baseY - 8 * s, gold[6], 1, 1);
+     }
+    }
+
+    // Central grand diamond spire
+    poly(P([
+     [-8.5, -2.5], [-6.5, -12.5], [0, -23], [6.5, -12.5], [8.5, -2.5]
+    ]), gold[4], alpha);
+    poly(P([
+     [-6.5, -3.5], [-5, -12], [0, -22], [2, -12], [0, -3.5]
+    ]), gold[5], alpha * 0.92);
+    // Central diamond jewel cutout + glowing inner core
+    poly(P([
+     [0, -17.5], [4.2, -11.5], [0, -5.5], [-4.2, -11.5]
+    ]), gold[1], alpha * 0.92);
+    poly(P([
+     [0, -15], [2.4, -11.5], [0, -8], [-2.4, -11.5]
+    ]), gold[4], alpha * 0.92);
+    poly(P([
+     [0, -13.5], [1.2, -11.5], [0, -9.5], [-1.2, -11.5]
+    ]), gold[6], alpha);
+    // Crisp outer diamond rim on center spire
+    L(0, -23, -6.5, -12.5, gold[6], 0.98);
+    L(0, -23, 6.5, -12.5, gold[5], 0.9);
+    L(-6.5, -12.5, -8.5, -2.5, gold[6], 0.88);
+
+    // Floating top diamond finial above center spire
+    poly(P([
+     [0, -33], [3.6, -28], [0, -23.5], [-3.6, -28]
+    ]), gold[6], alpha);
+    poly(P([
+     [0, -30.5], [1.8, -28], [0, -25.5], [-1.8, -28]
+    ]), gold[4], alpha * 0.92);
+    px(cx, baseY - 28 * s, gold[6], 1, 1);
+
+    // Flanking tiny stars near crown top
+    if (s > 0.72) {
+     const tw = 0.58 + 0.42 * Math.sin(t * 15);
+     spark(cx - 7 * s, baseY - 30 * s, 1, gold, alpha * 0.75 * tw);
+     spark(cx + 7 * s, baseY - 29 * s, 1, gold, alpha * 0.75 * (1 - tw * 0.35));
+    }
+
+    // Sweeping crown base band
+    poly(P([
+     [-26, -4], [-14, -2], [0, -1], [14, -2], [26, -4],
+     [24, 0], [12, 2], [0, 3], [-12, 2], [-24, 0]
+    ]), gold[3], alpha);
+    poly(P([
+     [-25, -3], [-12, -1.5], [0, -1], [12, -1.5], [25, -3],
+     [22, -0.5], [10, 1], [0, 1.5], [-10, 1], [-22, -0.5]
+    ]), gold[5], alpha * 0.9);
+    // Crisp top & bottom band rims
+    L(-25, -3.5, -10, -1.5, gold[6], 0.95);
+    L(-10, -1.5, 10, -1.5, gold[6], 0.95);
+    L(10, -1.5, 25, -3.5, gold[5], 0.88);
+    L(-23, 0.5, 0, 2.5, gold[2], 0.85);
+    L(0, 2.5, 23, 0.5, gold[1], 0.85);
+    // Band jewel studs
+    for (const bx of [-16, -8, 0, 8, 16]) {
+     px(cx + bx * s, baseY - (Math.abs(bx) > 10 ? 1.5 : 0.5) * s, gold[6], 1, 1);
+    }
+   }
+
+   function drawCollarRing(cx, cy, rx, ry, alpha, pass) {
+    if (alpha <= 0.01) return;
+    const from = pass === 'back' ? Math.PI : 0;
+    const to = pass === 'back' ? tau : Math.PI;
+    const mul = pass === 'back' ? 0.65 : 1;
+    arc(cx, cy, rx + 1.5, ry + 0.8, from, to, gold[3], alpha * 0.36 * mul, 3);
+    arc(cx, cy, rx, ry, from, to, gold[4], alpha * 0.92 * mul, 2);
+    arc(cx, cy - 0.5, rx * 0.96, ry * 0.88, from, to, gold[6], alpha * 0.9 * mul, 1);
+   }
+
+   function drawSegmentedRing(cx, cy, rx, ry, alpha, rot, pass, dim = 0) {
+    if (alpha <= 0.01) return;
+    const segments = 14;
+    const startAngle = pass === 'back' ? Math.PI : 0;
+    const endAngle = pass === 'back' ? tau : Math.PI;
+    const cMid = dim > 0.5 ? gold[1] : '#efa945';
+    const cBright = dim > 0.5 ? gold[2] : '#f7d16e';
+    const cCore = dim > 0.5 ? gold[2] : gold[6];
+
+    for (let i = 0; i < segments; i++) {
+     const a0 = mix(startAngle, endAngle, i / segments) + rot * 0.14;
+     const a1 = a0 + (Math.PI / segments) * (i % 3 === 0 ? 0.52 : 0.72);
+     const midA = (a0 + a1) * 0.5;
+     const centerProximity = Math.max(0, 1 - Math.abs(Math.cos(midA)) * 0.85);
+     const baseAlpha = pass === 'back' ? 0.62 : 0.96;
+     const segAlpha = alpha * baseAlpha * (dim > 0.5 ? 0.45 + 0.55 * centerProximity : 0.78 + 0.22 * centerProximity);
+     if (segAlpha <= 0.01) continue;
+     const w = pass === 'front' && dim < 0.5 ? 2 : 1;
+     arc(cx, cy, rx, ry, a0, a1, centerProximity > 0.3 ? cBright : cMid, segAlpha, w);
+     if (dim < 0.5 && (pass === 'front' || centerProximity > 0.5)) {
+      arc(cx, cy, rx, ry, a0 + 0.02, a1 - 0.02, centerProximity > 0.55 ? cCore : cBright, segAlpha * 0.9, 1);
+     }
+    }
+   }
+
+   function drawFloorSeal(cx, cy, rx, ry, alpha, dim, peakGlow) {
+    if (alpha <= 0.01) return;
+    const cOuter = dim > 0.5 ? gold[1] : gold[4];
+    const cInner = dim > 0.5 ? gold[2] : gold[5];
+    const cCore = dim > 0.5 ? gold[2] : gold[6];
+    const cShadow = dim > 0.5 ? gold[0] : gold[2];
+
+    // Soft horizontal floor glow (wide layered ellipses, no tall circle)
+    if (dim < 0.5) {
+     for (let k = 0; k < 3; k++) {
+      arc(cx, cy, rx * (0.85 - k * 0.22), ry * (0.85 - k * 0.22), 0, tau, gold[3 + k], alpha * (0.09 + 0.12 * peakGlow), 3);
+     }
+    }
+
+    // Outer segmented rune ring (2px crisp border at front/sides)
+    for (let i = 0; i < 24; i++) {
+     const a0 = (i / 24) * tau;
+     const a1 = a0 + (tau / 24) * 0.74;
+     const front = Math.sin(a0 + 0.15) > -0.2;
+     const w = front && dim < 0.5 ? 2 : 1;
+     arc(cx, cy, rx, ry, a0, a1, front ? cInner : cOuter, alpha * (front ? 0.95 : 0.72), w);
+    }
+
+    // Middle rune track with radial notches
+    arc(cx, cy, rx * 0.74, ry * 0.74, 0, tau, cShadow, alpha * 0.8, 1);
+    for (let i = 0; i < 16; i++) {
+     const a = (i / 16) * tau;
+     const p0 = at(cx, cy, rx * 0.70, ry * 0.70, a);
+     const p1 = at(cx, cy, rx * 0.88, ry * 0.88, a);
+     line(p0, p1, i % 2 === 0 ? cInner : cOuter, alpha * 0.85, 1);
+    }
+
+    // Inner luminous circle & pillar footprint glow
+    arc(cx, cy, rx * 0.48, ry * 0.48, 0, tau, cInner, alpha * 0.92, dim < 0.5 ? 2 : 1);
+    if (peakGlow > 0.05 && dim < 0.5) {
+     arc(cx, cy, rx * 0.28, ry * 0.28, 0, tau, cCore, alpha * 0.88 * peakGlow, 1);
+     for (let dy = -2; dy <= 2; dy++) {
+      const halfW = Math.round(15 * (1 - Math.abs(dy) * 0.24) * (0.6 + 0.4 * peakGlow));
+      px(cx - halfW, cy + dy, dy === 0 ? gold[6] : gold[5], halfW * 2 + 1, 1);
+     }
+    }
+
+    // Cardinal side & top diamond runes
+    for (const sx of [-rx, rx]) {
+     poly([[cx + sx, cy - 2], [cx + sx + 3, cy], [cx + sx, cy + 2], [cx + sx - 3, cy]], cInner, alpha * 0.86);
+    }
+    poly([[cx, cy - ry - 2], [cx + 3, cy - ry], [cx, cy - ry + 2], [cx - 3, cy - ry]], cOuter, alpha * 0.72);
+
+    // Prominent bottom diamond crest extending below floor
+    const tipY = cy + ry + 6.5;
+    poly([
+     [cx, cy + ry - 2.5], [cx + 5.5, cy + ry + 1.5], [cx, tipY], [cx - 5.5, cy + ry + 1.5]
+    ], cOuter, alpha * 0.95);
+    poly([
+     [cx, cy + ry - 1], [cx + 3, cy + ry + 1.5], [cx, tipY - 2], [cx - 3, cy + ry + 1.5]
+    ], cCore, alpha * 0.95);
+    px(cx, cy + ry + 1, cCore, 1, 2);
+   }
+
+   function drawPillar(cx, topY, botY, widthScale, alpha, t, extendIntoCrown = true) {
+    if (alpha <= 0.01 || widthScale <= 0.04) return;
+    const h = Math.max(1, botY - topY);
+    const wOuter = Math.max(4, Math.round(42 * widthScale));
+    const wMid = Math.max(3, Math.round(28 * widthScale));
+    const wInner = Math.max(2, Math.round(14 * widthScale));
+    const wCore = Math.max(1, Math.round(6 * widthScale));
+
+    // Soft outer golden wash
+    g.globalAlpha = alpha * 0.16;
+    px(cx - Math.floor(wOuter / 2), topY, gold[2], wOuter, h);
+
+    // Mid column body
+    g.globalAlpha = alpha * 0.34;
+    px(cx - Math.floor(wMid / 2), topY, gold[3], wMid, h);
+
+    // Crisp vertical fluted light rays along the pillar
+    const rayCount = 10;
+    for (let i = 0; i < rayCount; i++) {
+     const u = (i / (rayCount - 1)) * 2 - 1;
+     const rx = cx + Math.round(u * (wMid * 0.52));
+     const shimmer = 0.55 + 0.45 * Math.sin(t * 16 + i * 2.1);
+     const rayTop = topY + Math.round(rnd(i, 4) * 5);
+     const rayBot = botY - Math.round(rnd(i, 7) * 4);
+     g.globalAlpha = alpha * 0.34 * shimmer;
+     px(rx, rayTop, i % 2 === 0 ? gold[5] : gold[4], 1, Math.max(1, rayBot - rayTop));
+    }
+
+    // Bright inner shaft
+    g.globalAlpha = alpha * 0.70;
+    px(cx - Math.floor(wInner / 2), topY, gold[5], wInner, h);
+
+    // Blazing central core extending up behind crown collar into crown throat
+    const throatRise = extendIntoCrown ? 15 : 0;
+    g.globalAlpha = alpha * 0.96;
+    px(cx - Math.floor(wCore / 2), topY - throatRise, gold[6], wCore, h + throatRise);
+
+    if (extendIntoCrown) {
+     g.globalAlpha = alpha * 0.48;
+     px(cx - Math.floor(wInner * 0.45), topY - 14, gold[5], Math.max(2, Math.floor(wInner * 0.9)), 14);
+    }
+
+    g.globalAlpha = 1;
+   }
+
+
+
+   function draw(t) {
+    const cx = 160;
+
+    const intro = ease(step(t, 0.00, 0.14));
+    const ascend = ease(step(t, 0.22, 0.44));
+    const descend = ease(step(t, 0.58, 0.74));
+    const diss = step(t, 0.58, 0.82);
+    const outFade = fade(t, 0.90, 1.00);
+
+    const lift = Math.round(23 * ascend * (1 - descend));
+    const peakPresence = clamp(ascend * (1 - diss));
+    const glow = clamp(0.35 * intro + 0.65 * peakPresence) * (1 - 0.55 * diss);
+
+    const crownScale = mix(0.45, 0.96, ascend);
+    const crownBaseY = mix(87, 43, ascend) - 7 * ease(step(t, 0.58, 0.72));
+    const crownAlpha = intro * fade(t, 0.56, 0.71);
+
+    const pillarBuild = ease(step(t, 0.24, 0.44));
+    const pillarOut = fade(t, 0.56, 0.72);
+    const peakPillarAlpha = pillarBuild * pillarOut;
+    const nascentAlpha = intro * (1 - ascend);
+
+    const sealAlpha = mix(0.92 * intro, 0.42, ease(diss)) * outFade;
+    const sealDim = ease(step(t, 0.58, 0.76));
+
+    // 1. Nascent soft light-ray curtain under small hovering crown in Anticipation
+    if (nascentAlpha > 0.01) {
+     const nCollarY = crownBaseY + 2 * crownScale;
+     arc(cx, nCollarY, 22 * crownScale, 3.2 * crownScale, Math.PI, tau, gold[2], nascentAlpha * 0.35, 1);
+     g.globalAlpha = nascentAlpha * 0.11;
+     px(cx - 8, nCollarY, gold[2], 17, 20);
+     g.globalAlpha = nascentAlpha * 0.16;
+     px(cx - 4, nCollarY, gold[3], 9, 18);
+     g.globalAlpha = 1;
+     for (let i = -3; i <= 3; i++) {
+      const rx = cx + i * 2;
+      const h = 14 + (3 - Math.abs(i)) * 3;
+      const ra = nascentAlpha * (0.10 + (3 - Math.abs(i)) * 0.035);
+      segLine(rx, nCollarY, rx, nCollarY + h, gold[3], ra, 1);
+     }
+    }
+
+    // 2. Crown collar back half + mid-air segmented rings back half
+    const collarY = crownBaseY + 4 * crownScale;
+    const collarRx = 28 * crownScale;
+    const collarRy = 5 * crownScale;
+    if (peakPillarAlpha > 0.01) {
+     drawCollarRing(cx, collarY, collarRx, collarRy, peakPillarAlpha, 'back');
+    }
+
+    const ringAlphaPeak = ease(step(t, 0.28, 0.46)) * fade(t, 0.58, 0.72);
+    const ringGhostAlpha = ease(step(t, 0.62, 0.76)) * fade(t, 0.88, 1.00) * 0.24;
+    const ringAlpha = Math.max(ringAlphaPeak, ringGhostAlpha);
+    const ringDim = ringAlphaPeak > 0.15 ? 0 : 1;
+    const upperRingY = mix(106, 85, ascend) + 10 * ease(diss);
+    const lowerRingY = mix(127, 118, ascend);
+
+    if (ringAlpha > 0.01) {
+     drawSegmentedRing(cx, upperRingY, 31, 5.2, ringAlpha, t * 2.2, 'back', ringDim);
+     drawSegmentedRing(cx, lowerRingY, 37, 6.2, ringAlpha, -t * 1.8, 'back', ringDim);
+    }
+
+    // 3. Floor Seal
+    drawFloorSeal(cx, floor + 1, 49, 8.6, sealAlpha, sealDim, peakPresence);
+
+    // 4. Anticipation / Peak rising light wisps around floor seal
+    const wispAlpha = intro * fade(t, 0.55, 0.72);
+    if (wispAlpha > 0.01) {
+     for (let i = 0; i < 16; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const dist = 6 + rnd(i, 2) * 38;
+      const wx = cx + Math.round(side * dist);
+      const maxH = 7 + Math.round(rnd(i, 5) * 16 * (0.65 + 0.45 * peakPresence));
+      const rise = (t * 2.4 + rnd(i, 8)) % 1;
+      const wyBot = floor - Math.round(rise * 5);
+      const wyTop = wyBot - Math.round(maxH * (1 - rise * 0.35));
+      const wa = wispAlpha * Math.sin(rise * Math.PI) * (0.38 + 0.45 * peakPresence);
+      if (wa > 0.02) {
+       segLine(wx, wyBot, wx, wyTop, i % 3 === 0 ? gold[5] : gold[4], wa, 1);
+       if (i % 4 === 0) px(wx, wyTop, gold[6], 1, 1);
+      }
+     }
+    }
+
+    // 5. Main Divine Light Pillar
+    if (peakPillarAlpha > 0.01) {
+     const wScale = mix(0.32, 1.0, pillarBuild) * mix(1.0, 0.18, step(t, 0.58, 0.72));
+     drawPillar(cx, collarY, floor, wScale, peakPillarAlpha, t, true);
+    }
+
+    // 6. Mage
+
+
+    // 7. Front halves of mid-air rings, collar ring, and Crown
+    if (ringAlpha > 0.01) {
+     drawSegmentedRing(cx, upperRingY, 31, 5.2, ringAlpha, t * 2.2, 'front', ringDim);
+     drawSegmentedRing(cx, lowerRingY, 37, 6.2, ringAlpha, -t * 1.8, 'front', ringDim);
+    }
+    if (nascentAlpha > 0.01) {
+     const nCollarY = crownBaseY + 2 * crownScale;
+     arc(cx, nCollarY, 22 * crownScale, 3.2 * crownScale, 0, Math.PI, gold[3], nascentAlpha * 0.42, 1);
+    }
+    if (peakPillarAlpha > 0.01) {
+     drawCollarRing(cx, collarY, collarRx, collarRy, peakPillarAlpha, 'front');
+    }
+    drawCrown(cx, crownBaseY, crownScale, crownAlpha, t);
+    if (peakPillarAlpha > 0.01) {
+     // Seamless vertical light glow rising from collar beam onto crown throat
+     g.globalAlpha = peakPillarAlpha * 0.42;
+     px(cx - 3, crownBaseY - 7, gold[6], 6, 9);
+     g.globalAlpha = 1;
+    }
+
+    // 8. Anticipation & Peak flanking sparkles / stars
+    const sparkPreAlpha = intro * fade(t, 0.56, 0.72);
+    if (sparkPreAlpha > 0.01) {
+     for (let i = 0; i < 14; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const bandX = cx + side * (16 + Math.round(rnd(i, 11) * 28));
+      const cycle = (t * 1.6 + rnd(i, 13)) % 1;
+      const minY = mix(84, 34, ascend);
+      const sy = Math.round(mix(floor - 6, minY, cycle));
+      const sa = sparkPreAlpha * Math.sin(cycle * Math.PI) * (0.42 + 0.55 * peakPresence);
+      if (sa > 0.03) {
+       if (i % 3 === 0) spark(bandX, sy, 1, gold, sa);
+       else px(bandX, sy, gold[5], 1, 1);
+      }
+     }
+    }
+
+    // 9. Dissipation rising golden 4-point stars with soft amber vertical trails
+    const dissStarAlpha = ease(step(t, 0.62, 0.75)) * fade(t, 0.90, 1.00);
+    if (dissStarAlpha > 0.01) {
+     const starSpecs = [
+      [-25, 108, 10, 1], [27, 94, 13, 1], [-18, 72, 9, 0], [21, 56, 14, 1],
+      [-4, 82, 11, 0], [9, 36, 15, 1], [-12, 46, 10, 1], [15, 76, 9, 0],
+      [-29, 86, 8, 0], [32, 112, 9, 1], [2, 62, 12, 0], [-7, 28, 11, 1]
+     ];
+     const driftU = step(t, 0.62, 1.00);
+     for (let i = 0; i < starSpecs.length; i++) {
+      const [ox, baseSy, tailLen, big] = starSpecs[i];
+      const sy = Math.round(baseSy - driftU * (12 + (i % 4) * 5));
+      const sx = cx + ox;
+      const twinkle = 0.65 + 0.35 * Math.sin(t * 14 + i * 1.7);
+      const a = dissStarAlpha * twinkle;
+      if (a <= 0.02 || sy < 8) continue;
+      for (let k = 1; k <= tailLen; k++) {
+       const falloff = (1 - k / (tailLen + 1)) ** 1.5;
+       g.globalAlpha = a * 0.40 * falloff;
+       px(sx, sy + k, k < 3 ? gold[3] : gold[1], 1, 1);
+      }
+      g.globalAlpha = 1;
+      if (big) {
+       g.globalAlpha = a;
+       px(sx - 1, sy, gold[4], 3, 1);
+       px(sx, sy - 1, gold[4], 1, 3);
+       px(sx, sy, gold[5], 1, 1);
+       g.globalAlpha = 1;
+      } else {
+       g.globalAlpha = a * 0.85;
+       px(sx, sy, gold[5], 1, 1);
+       g.globalAlpha = 1;
+      }
+     }
+    }
+   }
+
+   SpecialPreview.register('ascension', {
+    draw,
+    poses: [0.16, 0.50, 0.84],
+    ms: 1750
+   });
+  })();
+
+  /* Procedural 16-bit Canvas 2D renderer for the `meteor` special spell. */
+  (() => {
+   const {
+    tau, clamp, step, ease, fade, mix, mixPoint, rnd, at,
+    px, dot, line, path, poly, arc, spark, floor, g
+   } = SpecialPreview.helpers;
+
+   const ember = ['#381c1a', '#6e291d', '#a3421d', '#e46220', '#ff8c27', '#ffc358', '#fff1b6'];
+   const smokePal = ['#2a1d24', '#38252c', '#4b2e33', '#613636'];
+
+   const TX = 196;
+   const IMPACT_T = 0.58;
+
+   // Deterministic flying boulder specs matching Panel 2 composition.
+   const BOULDERS = [
+    { a: -2.48, dist: 102, rx: 13, ry: 11, rot0: 0.35, spin: -1.3, seed: 11, g: 16 },
+    { a: -2.68, dist: 124, rx: 4.5, ry: 3.5, rot0: 1.1, spin: -2.1, seed: 23, g: 18 },
+    { a: -2.06, dist: 96, rx: 3.5, ry: 3, rot0: 0.8, spin: -1.7, seed: 37, g: 14 },
+    { a: -0.94, dist: 98, rx: 13, ry: 16, rot0: -0.45, spin: 1.2, seed: 53, g: 16 },
+    { a: -0.42, dist: 96, rx: 8.5, ry: 6.5, rot0: 0.3, spin: 1.6, seed: 67, g: 18 },
+    { a: -0.68, dist: 100, rx: 4.5, ry: 3.5, rot0: 1.7, spin: 2.0, seed: 79, g: 15 },
+    { a: -0.58, dist: 120, rx: 3, ry: 2.5, rot0: 2.2, spin: 2.4, seed: 91, g: 16 },
+    { a: -1.34, dist: 96, rx: 3.5, ry: 3, rot0: -1.2, spin: 1.4, seed: 103, g: 13 },
+    { a: -1.78, dist: 106, rx: 3, ry: 2.5, rot0: 0.2, spin: -1.4, seed: 119, g: 14 },
+    { a: -2.86, dist: 78, rx: 5, ry: 4, rot0: 0.6, spin: -1.8, seed: 131, g: 15 }
+   ];
+
+   // Compact volcanic crater rim rubble mound parted around the bright blast core.
+   const RUBBLE = Array.from({ length: 12 }, (_, i) => {
+    const side = i % 2 === 0 ? -1 : 1;
+    const rank = Math.floor(i / 2); // 0..5
+    const tRank = rank / 5;
+    return {
+     ox: side * (9 + rank * 3.4 + rnd(i, 1) * 2.5),
+     oy: -(1.2 + (1 - tRank * 0.7) * 4.5 + rnd(i, 2) * 1.8),
+     rx: 2.8 + (1 - tRank * 0.45) * 2.6,
+     ry: 2.0 + (1 - tRank * 0.45) * 1.8,
+     seed: 200 + i * 7
+    };
+   });
+
+   // Shared procedural faceted magma-cracked rock renderer (giant meteor & debris boulders).
+   function drawMagmaRock(cx, cy, rx, ry, angle, seed, heat, alpha, isMeteor = false) {
+    if (alpha <= 0) return;
+    const n = isMeteor ? 16 : 8;
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    const toWorld = (lx, ly) => [cx + lx * ca - ly * sa, cy + lx * sa + ly * ca];
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+     const a = (i / n) * tau;
+     const cosA = Math.cos(a);
+     const sinA = Math.sin(a);
+     let rScale = 0.82 + rnd(seed, i + 1) * 0.28;
+     if (isMeteor) {
+      // Full sculpted ovoid-boulder silhouette with rounded blunt nose (+x) and faceted crags (no flat clipped top).
+      rScale = cosA > 0.25 ? 0.92 + rnd(seed, i + 1) * 0.14 : 0.88 + rnd(seed, i + 1) * 0.24;
+     }
+     const lx = cosA * rx * rScale;
+     const ly = sinA * ry * rScale * (isMeteor && cosA > 0.15 ? 1 - 0.18 * cosA : 1);
+     pts.push(toWorld(lx, ly));
+    }
+
+    if (isMeteor) {
+     const nose = toWorld(rx * 0.72, 0);
+     dot(nose[0], nose[1], ry * 0.92, ember[3], alpha * 0.26 * heat);
+    }
+
+    poly(pts, isMeteor ? '#3d1614' : '#211419', alpha);
+
+    g.save();
+    path(pts);
+    g.clip();
+    g.globalAlpha = alpha;
+
+    if (isMeteor) {
+     const noseHot = toWorld(rx * 0.65, 0);
+     dot(noseHot[0], noseHot[1], ry * 1.15, ember[3], alpha * 0.85 * heat);
+     dot(noseHot[0], noseHot[1], ry * 0.72, ember[4], alpha * 0.90 * heat);
+    }
+
+    // Tectonic dark basalt slabs separated by narrow glowing magma seams.
+    const cols = isMeteor ? 5 : 2;
+    const rows = isMeteor ? 3 : 2;
+    for (let r = 0; r < rows; r++) {
+     for (let c = 0; c < cols; c++) {
+      const u = (c + 0.5) / cols * 2 - 1;
+      const v = (r + 0.5) / rows * 2 - 1;
+      const px0 = u * rx * 0.78 + (rnd(seed, 30 + r * 7 + c) - 0.5) * rx * 0.15;
+      const py0 = v * ry * 0.72 + (rnd(seed, 60 + r * 7 + c) - 0.5) * ry * 0.15;
+      const prx = (rx / cols) * (isMeteor ? 0.88 : 0.92);
+      const pry = (ry / rows) * (isMeteor ? 0.85 : 0.88);
+      const slab = [];
+      for (let k = 0; k < 6; k++) {
+       const ka = (k / 6) * tau + (rnd(seed, 90 + r * 11 + c * 6 + k) - 0.5) * 0.35;
+       const jr = 0.82 + rnd(seed, 140 + r * 11 + c * 6 + k) * 0.24;
+       slab.push(toWorld(px0 + Math.cos(ka) * prx * jr, py0 + Math.sin(ka) * pry * jr));
+      }
+      const frontness = clamp((px0 / rx + 1) * 0.5);
+      const darkTone = (r + c) % 3 === 0 ? '#2b191d' : (r + c) % 3 === 1 ? '#3b2226' : '#4a2b2e';
+      poly(slab, darkTone, alpha * 0.96);
+      line(slab[3], slab[4], '#683f41', alpha * 0.68);
+      if (frontness > 0.35 || !isMeteor) {
+       const rimCol = frontness > 0.72 && isMeteor ? ember[5] : ember[3];
+       line(slab[0], slab[1], rimCol, alpha * (isMeteor ? 0.78 * frontness : 0.45 * heat));
+      }
+     }
+    }
+
+    // Branching glowing magma cracks along plate joints.
+    const crackCount = isMeteor ? 9 : 3;
+    for (let i = 0; i < crackCount; i++) {
+     const sx0 = isMeteor ? mix(rx * 0.84, -rx * 0.55, i / crackCount) : mix(rx * 0.60, -rx * 0.30, i / crackCount);
+     const sy0 = (rnd(seed, 220 + i) - 0.5) * ry * 0.95;
+     let cur = [sx0, sy0];
+     const frontness = clamp((sx0 / rx + 1) * 0.5);
+     const hot = clamp(heat * (0.35 + 0.65 * frontness));
+     for (let s = 0; s < (isMeteor ? 3 : 2); s++) {
+      const nxt = [
+       cur[0] - (isMeteor ? rx * 0.22 : rx * 0.34),
+       cur[1] + (rnd(seed, 260 + i * 5 + s) - 0.5) * ry * 0.55
+      ];
+      const wA = toWorld(cur[0], cur[1]);
+      const wB = toWorld(nxt[0], nxt[1]);
+      line(wA, wB, hot > 0.72 ? ember[5] : hot > 0.45 ? ember[4] : ember[2], alpha * (isMeteor ? 0.88 : 0.72 * heat));
+      cur = nxt;
+     }
+    }
+
+    if (isMeteor) {
+     for (let k = -4; k <= 3; k++) {
+      const a1 = k * 0.20, a2 = (k + 1) * 0.20;
+      const p1 = toWorld(Math.cos(a1) * rx * 0.90, Math.sin(a1) * ry * 0.78);
+      const p2 = toWorld(Math.cos(a2) * rx * 0.90, Math.sin(a2) * ry * 0.78);
+      line(p1, p2, ember[4], alpha * 0.96, 3);
+      line(p1, p2, ember[5], alpha * 0.96, 2);
+      line(p1, p2, ember[6], alpha * 0.90, 1);
+     }
+    } else if (heat > 0.25) {
+     const r0 = toWorld(rx * 0.64, -ry * 0.62);
+     const r1 = toWorld(rx * 0.82, -ry * 0.22);
+     const r2 = toWorld(rx * 0.84, ry * 0.22);
+     const r3 = toWorld(rx * 0.64, ry * 0.62);
+     line(r0, r1, ember[3], alpha * heat * 0.9, 2);
+     line(r1, r2, ember[5], alpha * heat * 0.95, 2);
+     line(r2, r3, ember[4], alpha * heat * 0.9, 1);
+    }
+    g.restore();
+
+    for (let i = 0; i < pts.length; i++) {
+     const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+     if (p1[1] < cy && p2[1] < cy) {
+      line(p1, p2, isMeteor && i < 2 ? ember[4] : '#5c3738', alpha * 0.75);
+     }
+    }
+   }
+
+   function drawMeteorWake(cx, cy, rx, ry, angle, t, alpha) {
+    if (alpha <= 0) return;
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    const toWorld = (lx, ly) => [cx + lx * ca - ly * sa, cy + lx * sa + ly * ca];
+
+    // Organic undulating flame-wake ribbons tapering cleanly from the meteor's flanks (no rigid pipe).
+    for (let j = 0; j < 13; j++) {
+     const side = ((j / 12) - 0.5) * 2.05;
+     const centerBias = 1 - Math.abs(side) * 0.45;
+     const reach = rx * (1.9 + centerBias * 2.5 + rnd(j, 41) * 1.15);
+     const halfW = (2.8 + rnd(j, 42) * 3.8) * centerBias;
+     const sway = Math.sin(t * 20 + j * 1.7) * 3.2;
+
+     // Multi-segment curving flame tongue polygon (wide around rock shoulder, tapered & flickering at tail).
+     const p0a = toWorld(rx * 0.24, side * ry * 0.88 - halfW);
+     const p0b = toWorld(rx * 0.24, side * ry * 0.88 + halfW);
+     const p1a = toWorld(-reach * 0.36, side * ry * 0.74 - halfW * 0.65 + sway * 0.4);
+     const p1b = toWorld(-reach * 0.36, side * ry * 0.74 + halfW * 0.65 + sway * 0.4);
+     const p2a = toWorld(-reach * 0.72, side * ry * 0.42 - halfW * 0.25 - sway * 0.5);
+     const p2b = toWorld(-reach * 0.72, side * ry * 0.42 + halfW * 0.25 - sway * 0.5);
+     const tip = toWorld(-reach, side * ry * 0.22 + sway);
+
+     poly([p0a, p1a, p2a, tip, p2b, p1b, p0b], ember[2 + (j % 2)], alpha * (0.42 + 0.28 * centerBias));
+
+     // Inner bright orange flame tongue.
+     const midTip = toWorld(-reach * 0.66, side * ry * 0.38 + sway * 0.5);
+     poly([
+      toWorld(rx * 0.16, side * ry * 0.72 - halfW * 0.52),
+      toWorld(-reach * 0.28, side * ry * 0.58 - halfW * 0.28 + sway * 0.3),
+      midTip,
+      toWorld(-reach * 0.28, side * ry * 0.58 + halfW * 0.28 + sway * 0.3),
+      toWorld(rx * 0.16, side * ry * 0.72 + halfW * 0.52)
+     ], ember[4], alpha * (0.68 + 0.24 * centerBias));
+
+     // White-gold core flame licks near the rock rear.
+     if (centerBias > 0.58) {
+      const hotTip = toWorld(-reach * 0.40, side * ry * 0.42 + sway * 0.25);
+      poly([
+       toWorld(rx * 0.10, side * ry * 0.56 - halfW * 0.30),
+       toWorld(rx * 0.10, side * ry * 0.56 + halfW * 0.30),
+       hotTip
+      ], j % 2 === 0 ? ember[6] : ember[5], alpha * 0.90);
+     }
+    }
+
+    // Incandescent bow-shock sheath hugging the front nose.
+    for (let k = 0; k < 3; k++) {
+     const rSpread = 0.94 - k * 0.14;
+     for (let s = -4; s < 4; s++) {
+      const a1 = s * 0.23, a2 = (s + 1) * 0.23;
+      const p1 = toWorld(Math.cos(a1) * rx * (1.03 + k * 0.05), Math.sin(a1) * ry * rSpread);
+      const p2 = toWorld(Math.cos(a2) * rx * (1.03 + k * 0.05), Math.sin(a2) * ry * rSpread);
+      line(p1, p2, ember[4 + Math.min(2, k)], alpha * (0.92 - k * 0.10), k === 0 ? 2 : 1);
+     }
+    }
+
+    // Detached streaking meteoric ember sparks scattered organically around & behind the wake.
+    for (let i = 0; i < 18; i++) {
+     const dist = rx * (1.1 + rnd(i, 51) * 3.7);
+     const sign = i % 2 === 0 ? -1 : 1;
+     const lat = sign * ry * (0.75 + rnd(i, 52) * 1.45);
+     const len = 5 + rnd(i, 53) * 10;
+     const head = toWorld(-dist, lat);
+     const tail = toWorld(-dist - len, lat + (rnd(i, 54) - 0.5) * 3);
+     line(tail, head, ember[3], alpha * 0.86, 2);
+     line(mixPoint(tail, head, 0.5), head, ember[5], alpha * 0.95, 1);
+     px(head[0], head[1], ember[6], 1, 1);
+    }
+   }
+
+   function drawFloorFissures(cx, cy, spread, heat, alpha) {
+    if (alpha <= 0) return;
+    // Organic radial crater fissures fanning across the stone floor from the exact impact center.
+    for (let i = 0; i < 16; i++) {
+     const a = mix(0.18, Math.PI - 0.18, i / 15) + (rnd(i, 81) - 0.5) * 0.10;
+     const reach = (20 + rnd(i, 82) * 36) * (0.35 + 0.65 * spread);
+     const start = [cx + Math.cos(a) * 3, cy + 1];
+     const mid = [cx + Math.cos(a) * reach * 0.54 + (rnd(i, 83) - 0.5) * 4, cy + 1 + Math.sin(a) * reach * 0.22];
+     const end = [cx + Math.cos(a) * reach, cy + 1 + Math.sin(a) * reach * 0.36];
+     line(start, mid, '#140c12', alpha * 0.88, 2);
+     line(mid, end, '#1b1116', alpha * 0.75, 1);
+     const glowCol = heat > 0.55 ? ember[4] : ember[3];
+     line(start, mid, glowCol, alpha * heat * 0.92, 1);
+     line(mid, mixPoint(mid, end, 0.72), ember[2], alpha * heat * 0.72, 1);
+     if (heat > 0.35 && i % 2 === 0) {
+      line(start, mixPoint(start, mid, 0.65), ember[6], alpha * heat * 0.88, 1);
+     }
+    }
+   }
+
+   function drawImpactPlume(cx, cy, u, flash, alpha) {
+    if (alpha <= 0) return;
+    const expand = ease(step(u, 0, 0.50));
+    const fadeOut = fade(u, 0.58, 0.98);
+    const pAlpha = alpha * fadeOut;
+
+    // 1. Thick central volumetric ash-smoke V-plume & outer pointed spires.
+    for (let i = 0; i < 18; i++) {
+     const frac = (i / 17) * 2 - 1;
+     const central = 1 - Math.abs(frac);
+     const a = -Math.PI / 2 + frac * 1.08 + (rnd(i, 101) - 0.5) * 0.12;
+     const len = (48 + central * 22 + rnd(i, 102) * 44) * (0.45 + 0.62 * expand);
+     const baseW = 6 + central * 5 + rnd(i, 103) * 4.5;
+     const base = [cx + frac * 9, cy - 1];
+     const tip = at(cx, cy - 2, len, len * 0.92, a);
+     const midPt = mixPoint(base, tip, 0.58);
+     const perp = [-Math.sin(a) * baseW, Math.cos(a) * baseW];
+     poly([
+      [base[0] - perp[0] * 0.55, base[1] - perp[1] * 0.55],
+      [midPt[0] - perp[0] * 0.95, midPt[1] - perp[1] * 0.95],
+      tip,
+      [midPt[0] + perp[0] * 0.90, midPt[1] + perp[1] * 0.90],
+      [base[0] + perp[0] * 0.55, base[1] + perp[1] * 0.55]
+     ], smokePal[i % 4], pAlpha * (0.76 + 0.18 * central));
+     if (i % 2 === 0) {
+      line(base, midPt, ember[2], pAlpha * 0.50, 2);
+     }
+    }
+
+    // 2. Pointed fiery flame tongues erupting upward from crater core.
+    for (let i = 0; i < 21; i++) {
+     const frac = (i / 20) * 2 - 1;
+     const a = -Math.PI / 2 + frac * 1.15 + (rnd(i, 121) - 0.5) * 0.08;
+     const len = (24 + rnd(i, 122) * 36) * (0.55 + 0.45 * expand) * (1 - u * 0.25);
+     const baseW = (2.6 + rnd(i, 123) * 3.6) * (1 - u * 0.22);
+     const base = [cx + frac * 6, cy - 1];
+     const tip = at(cx, cy - 1, len, len * 0.94, a);
+     const perp = [-Math.sin(a) * baseW, Math.cos(a) * baseW];
+     poly([
+      [base[0] - perp[0], base[1] - perp[1]],
+      [base[0] + perp[0], base[1] + perp[1]],
+      tip
+     ], ember[3 + (i % 2)], pAlpha * 0.90);
+     if (i % 2 === 0) {
+      const innerTip = mixPoint(base, tip, 0.72);
+      poly([
+       [base[0] - perp[0] * 0.48, base[1] - perp[1] * 0.48],
+       [base[0] + perp[0] * 0.48, base[1] + perp[1] * 0.48],
+       innerTip
+      ], ember[5], pAlpha * 0.92);
+     }
+    }
+
+    // 3. Spiky golden-white starburst crater flare.
+    const coreScale = (0.75 + 0.65 * flash) * fade(u, 0.55, 0.98);
+    if (coreScale > 0.05) {
+     for (let i = 0; i < 9; i++) {
+      const frac = (i / 8) * 2 - 1;
+      const a = -Math.PI / 2 + frac * 1.15;
+      const len = (14 + (i % 2 ? 9 : 4)) * coreScale;
+      const tip = at(cx, cy - 2, len, len * 0.92, a);
+      const perp = [-Math.sin(a) * 3.2 * coreScale, Math.cos(a) * 3.2 * coreScale];
+      poly([
+       [cx - perp[0], cy - 1 - perp[1]],
+       [cx + perp[0], cy - 1 + perp[1]],
+       tip
+      ], i % 2 === 0 ? ember[6] : ember[5], pAlpha * 0.96);
+     }
+     poly([
+      [cx - 12 * coreScale, cy],
+      [cx - 7 * coreScale, cy - 9 * coreScale],
+      [cx, cy - 13 * coreScale],
+      [cx + 7 * coreScale, cy - 9 * coreScale],
+      [cx + 12 * coreScale, cy]
+     ], ember[6], pAlpha * 0.95);
+     spark(cx, cy - 4, Math.round(5 + 7 * flash), ember, pAlpha);
+    }
+
+    // 4. Compact volcanic crater rubble mound around base.
+    for (const r of RUBBLE) {
+     const rx = cx + r.ox * (0.82 + 0.18 * expand);
+     const ry = cy + r.oy;
+     const towardCore = Math.atan2(cy - 3 - ry, cx - rx);
+     drawMagmaRock(rx, ry, r.rx, r.ry, towardCore, r.seed, 0.55 * fadeOut, pAlpha, false);
+    }
+
+    // 5. Flying faceted magma boulders & ember sparks.
+    const flight = ease(step(u, 0.0, 0.94));
+    for (const b of BOULDERS) {
+     const dist = b.dist * (0.28 + 0.72 * flight);
+     const bx = cx + Math.cos(b.a) * dist;
+     const by = cy - 4 + Math.sin(b.a) * dist * 0.88 + u * u * b.g;
+     if (by > floor + 3) continue;
+     const bFade = fade(u, 0.62, 0.98);
+     const blastDir = Math.atan2(cy - 4 - by, cx - bx);
+     if (b.rx > 6) {
+      const tail = [bx - Math.cos(b.a) * 14, by - Math.sin(b.a) * 12];
+      line([bx, by], tail, ember[2], alpha * bFade * 0.42, 2);
+     }
+     drawMagmaRock(bx, by, b.rx, b.ry, blastDir + b.spin * u * 0.18, b.seed, 0.85 * bFade, alpha * bFade, false);
+    }
+
+    // 6. Hot flying spark motes & debris flecks.
+    for (let i = 0; i < 44; i++) {
+     const a = -Math.PI + 0.12 + rnd(i, 141) * (Math.PI - 0.24);
+     const sp = (26 + rnd(i, 142) * 102) * (0.25 + 0.75 * flight);
+     const sx = cx + Math.cos(a) * sp;
+     const sy = cy - 4 + Math.sin(a) * sp * 0.90 + u * u * 26;
+     if (sy > floor + 2) continue;
+     const sAlpha = alpha * fade(u, 0.36 + rnd(i, 143) * 0.44, 0.98);
+     if (i % 7 === 0) spark(sx, sy, 1, ember, sAlpha);
+     else {
+      const tail = [sx - Math.cos(a) * (2 + rnd(i, 144) * 3), sy - Math.sin(a) * 2];
+      line([sx, sy], tail, ember[3 + (i % 3)], sAlpha * 0.9);
+     }
+    }
+   }
+
+   function surfaceWave(x, y, radius, depth, t, alpha, warning=false) {
+    if (alpha <= 0) return;
+    for(let i=0;i<21;i++){
+     const a=i*tau/21, r=radius*(.90+.14*rnd(i,170));
+     const sweep=(warning?.12:.16)+rnd(i,171)*.12;
+     const width=warning?1:(i<11?2:1);
+     arc(x,y,r,depth,a+t*.18,a+t*.18+sweep,ember[2],alpha*.63,width+1);
+     arc(x,y,r,depth,a+t*.18+.025,a+t*.18+sweep,ember[warning?4:i<11?6:5],alpha*(.57+.41*rnd(i,172)),width);
+     if(i%3===0){
+      const [px1,py1]=at(x,y,r+3,depth+1,a+.17);
+      dot(px1,py1,0,ember[4],alpha*.65);
+     }
+    }
+   }
+
+   function drawScar(t, lower=1) {
+    const a=fade(t,.15,1)*lower,heat=fade(t,.04,.79);
+    drawFloorFissures(TX,floor,.82,heat*.7,a*.69);
+    for(let i=0;i<RUBBLE.length;i++){
+     const r=RUBBLE[i];
+     if(i%3===0)continue;
+     drawMagmaRock(TX+r.ox,floor+r.oy,r.rx,r.ry,(i%2?1:-1)*.25,r.seed,.33*heat,a*.96,false);
+    }
+    for(let i=0;i<14;i++){
+     const x=TX+(rnd(i,188)-.5)*57+Math.sin(i+t*8)*4;
+     const y=floor-2-(3+rnd(i,189)*24)*t-rnd(i,190)*6;
+     dot(x,y,0,ember[i%5===0?5:3],a*(.4+.6*rnd(i,191)));
+    }
+   }
+
+   function drawDevastation(t) {
+    const glow=ease(step(t,.06,.25))*fade(t,.42,.92);
+    const spread=ease(step(t,.09,.65));
+    drawScar(.24+t*.70,.88);
+    for(let i=0;i<14;i++){
+     const a=.11+i*(Math.PI-.22)/13;
+     const reach=(59+rnd(i,192)*73)*spread;
+     const [sx,sy]=at(TX,floor+2,4,2,a);
+     const k=[TX+Math.cos(a)*reach*.44+(rnd(i,194)-.5)*8,floor+3+Math.sin(a)*reach*.09];
+     const m=[TX+Math.cos(a)*reach*.74+(rnd(i,195)-.5)*11,floor+6+Math.sin(a)*reach*.16];
+     const end=[TX+Math.cos(a)*reach,floor+6+Math.sin(a)*reach*.22];
+     const branch=[m[0]+Math.cos(a+.9)*reach*.22,m[1]+2+rnd(i,197)*4];
+     line([sx,sy],k,'#190d14',glow*.95,3);
+     line(k,m,'#1f141b',glow*.95,2);
+     line(m,end,'#1b1118',glow*.85,2);
+     line([sx,sy],k,ember[5],glow*.88);
+     line(k,m,ember[4],glow*.91);
+     line(m,end,ember[2],glow*.76);
+     if(i%2===0)line(m,branch,ember[3],glow*.74);
+    }
+    const front=ease(step(t,.14,.63)), flash=fade(t,.22,.63)*ease(step(t,.13,.24));
+    surfaceWave(TX,floor+3,15+111*front,3+8*front,t,flash*.95);
+    for(let i=0;i<22;i++){
+     const side=i%2?1:-1, u=ease(step(t,.13+i*.008,.71));
+     const x=TX+side*(12+104*rnd(i,198))*u, y=floor-3-Math.sin(u*Math.PI)*(5+12*rnd(i,199));
+     const life=glow*(.35+.65*rnd(i,200));
+     if(i%6===0)drawMagmaRock(x,y,1.8+rnd(i,201)*2.1,2,i*t,i+181,flash*.31,life,false);
+     else line([x,y],[x-side*3,y+1],ember[3+i%3],life);
+    }
+   }
+
+   function draw(t) {
+    const preImpact=t<IMPACT_T, u=step(t,IMPACT_T,1);
+    const warm=ease(step(t,.015,.19));
+    if(preImpact){
+     const radius=42+7*ease(step(t,.30,IMPACT_T));
+     surfaceWave(TX,floor+1,radius,5.0,t,warm*.82,true);
+    }
+    if(t>=.19&&t<IMPACT_T+.015){
+     const motion=step(t,.19,IMPACT_T), flight=.72*motion+.28*motion*motion;
+     const start=[TX-89,-22], end=[TX-4,floor-12];
+     const x=mix(start[0],end[0],flight), y=mix(start[1],end[1],flight);
+     const angle=Math.atan2(end[1]-start[1],end[0]-start[0]);
+     const a=ease(step(t,.19,.26))*fade(t,IMPACT_T,IMPACT_T+.015);
+     const rx=26, ry=17;
+     drawMeteorWake(x,y,rx,ry,angle,t,a*.92);
+     drawMagmaRock(x,y,rx,ry,angle,7,.96,a,true);
+    }
+    if(preImpact)return;
+    const spread=ease(step(u,0,.55));
+    const flash=fade(u,.065,.38);
+    const ringRadius=17+80*spread;
+    drawFloorFissures(TX,floor,spread,fade(u,.30,.92),fade(u,.58,.98)*.88);
+    surfaceWave(TX,floor+2,ringRadius,3+8*spread,t,fade(u,.24,.95));
+    g.save();
+    g.translate(0,floor);
+    g.scale(1,.70);
+    g.translate(0,-floor);
+    drawImpactPlume(TX,floor,u,flash,.85);
+    g.restore();
+   }
+
+   SpecialPreview.register('meteor',{draw});
+   SpecialPreview.register('meteorDevastation',{draw:drawDevastation});
+   SpecialPreview.register('meteorAfterglow',{draw:t=>drawScar(t,.67)});
+
+  })();
+
+  /* Procedural 16-bit Canvas 2D reconstruction of `empower` (`empower fire`). */
+  (()=>{
+   const {
+    tau,clamp,step,ease,fade,mix,rnd,at,
+    px,dot,line,poly,arc,floor,g
+   }=SpecialPreview.helpers;
+
+   const fire=[
+    '#381617',
+    '#6e211b',
+    '#a33a1a',
+    '#e46220',
+    '#ff8c27',
+    '#ffc358',
+    '#fff1b6'
+   ];
+
+   const robe={
+    void:'#100b15',
+    shadow:'#23111f',
+    dark:'#3d1326',
+    base:'#5d172e',
+    mid:'#80203a',
+    bright:'#a32e4a',
+    trim:'#d49138',
+    trimHi:'#ffc358',
+    bootDark:'#1b1723',
+    bootMid:'#32283a',
+    bootHi:'#4d3e57',
+    belt:'#2a2331'
+   };
+
+   function quadPoint(p0,p1,p2,u){
+    const m=1-u;
+    return [
+     m*m*p0[0]+2*m*u*p1[0]+u*u*p2[0],
+     m*m*p0[1]+2*m*u*p1[1]+u*u*p2[1]
+    ];
+   }
+
+   function drawFist(fx,fy,glow,scale=1){
+    const r=2.0*scale;
+    if(glow>0.05){
+     dot(fx,fy,r+3.5,fire[2],glow*0.24);
+     dot(fx,fy,r+1.6,fire[3],glow*0.52);
+    }
+    dot(fx,fy,r+0.3,fire[3],0.96);
+    dot(fx,fy,r*0.82,fire[4],1);
+    dot(fx-0.3,fy-0.4,r*0.52,fire[5],0.75+glow*0.25);
+    if(glow>0.3){
+     px(fx-0.5,fy-0.5,fire[6],1,1);
+     if(glow>0.7)px(fx+0.5,fy-1,fire[6],1,1);
+    }
+   }
+
+
+
+   // Panel 1: Graceful curved crimson-to-amber inward energy tendrils
+   const tendrils=[
+    // Left-side curved arcs converging behind mage's hood & cloak
+    {p0:[-18,-72],p1:[-1,-57],p2:[-7,-40],col:2},
+    {p0:[-43,-60],p1:[-14,-52],p2:[-8,-34],col:2},
+    {p0:[-54,-40],p1:[-25,-40],p2:[-9,-28],col:2},
+    {p0:[-48,-16],p1:[-24,-21],p2:[-9,-22],col:3},
+    // Right-side spiral arcs curling inward into the forward fist (x+15, y-25)
+    {p0:[15,-71],p1:[31,-48],p2:[16,-27],col:2},
+    {p0:[49,-45],p1:[34,-42],p2:[17,-26],col:3},
+    {p0:[46,-14],p1:[32,-22],p2:[17,-25],col:2},
+    {p0:[33,-3],p1:[25,-13],p2:[16,-24],col:2}
+   ];
+
+   function drawTendrils(x,y,t){
+    const vis=ease(t/0.11)*fade(t,0.32,0.42);
+    if(vis<=0.01)return;
+    const pull=step(t,0.02,0.39);
+    for(let j=0;j<tendrils.length;j++){
+     const td=tendrils[j];
+     const p0=[x+mix(td.p0[0],td.p2[0],pull*0.32),y+mix(td.p0[1],td.p2[1],pull*0.32)];
+     const p1=[x+mix(td.p1[0],td.p2[0],pull*0.22),y+mix(td.p1[1],td.p2[1],pull*0.22)];
+     const p2=[x+td.p2[0],y+td.p2[1]];
+     const segs=26;
+     let prev=quadPoint(p0,p1,p2,0);
+     for(let i=1;i<=segs;i++){
+      const u=i/segs;
+      const pt=quadPoint(p0,p1,p2,u);
+      const tailFade=ease(clamp(u*1.45));
+      const alpha=vis*tailFade*(0.28+0.68*u);
+      const cIdx=u>0.90?5:u>0.76?4:u>0.44?td.col+1:1;
+      line(prev,pt,fire[cIdx],alpha,u>0.82?2:1);
+      prev=pt;
+     }
+     const spU=clamp(0.45+((pull*1.1+j*0.17)%0.50));
+     const spPt=quadPoint(p0,p1,p2,spU);
+     px(spPt[0],spPt[1],fire[4],1,1);
+    }
+   }
+
+   // Panel 2: Smooth sinuous S-curved 16-bit pixel flame plumes wrapping each fist
+   function drawFistFlame(fx,fy,side,scale,phase,alpha){
+    if(alpha<=0.02||scale<=0.05)return;
+    const s=side;
+    const h=34*scale;
+
+    // Soft warm glow concentrated around the fist (no harsh circular halo mid-flame)
+    dot(fx,fy,8.5*scale,fire[1],alpha*0.24);
+    dot(fx,fy-2*scale,6.2*scale,fire[3],alpha*0.30);
+
+    // Helper to build a smooth S-curving tapering flame polygon wrapping below the fist
+    const flameRibbon=(width,height,sway,lean,yBase,col,a)=>{
+     const ptsL=[],ptsR=[];
+     const steps=12;
+     for(let i=0;i<=steps;i++){
+      const u=i/steps;
+      const belly=Math.sin(Math.pow(1-u,0.62)*Math.PI*0.88)*(1-u*0.82);
+      const w=width*scale*belly;
+      const cx=fx+s*lean*u*scale+Math.sin(u*5.4+phase)*sway*u*scale;
+      const cy=fy+yBase*scale-u*(height+yBase*scale);
+      ptsL.push([cx-w,cy]);
+      ptsR.push([cx+w,cy]);
+     }
+     poly([...ptsL,...ptsR.reverse()],col,a);
+    };
+
+    // Secondary licking side tongue
+    const sideLick=(ox,oy,w,lh,leanX,col,a)=>{
+     poly([
+      [fx+ox*scale,fy+oy*scale],
+      [fx+(ox+leanX*0.55-w)*scale,fy+(oy-lh*0.52)*scale],
+      [fx+(ox+leanX)*scale,fy+(oy-lh)*scale],
+      [fx+(ox+leanX*0.48+w*0.75)*scale,fy+(oy-lh*0.46)*scale]
+     ],col,a);
+    };
+
+    // Outer crimson-red body + asymmetrical side licks
+    flameRibbon(8.2,h,2.5,-3.6,3.5,fire[2],alpha*0.95);
+    sideLick(-s*5.2,-4,2.6,15,-s*5.0,fire[2],alpha*0.92);
+    sideLick(s*4.2,-7,2.1,13,s*3.4,fire[2],alpha*0.90);
+
+    // Mid blazing orange flame + inner licks
+    flameRibbon(6.4,h*0.88,2.1,-2.6,2.8,fire[3],alpha*0.98);
+    sideLick(-s*3.8,-4,1.9,12,-s*3.6,fire[3],alpha*0.95);
+    sideLick(s*3.0,-6,1.5,10,s*2.6,fire[4],alpha*0.88);
+
+    // Inner luminous amber-gold flame core
+    flameRibbon(4.7,h*0.70,1.6,-1.6,2.0,fire[4],alpha);
+    flameRibbon(3.2,h*0.48,1.0,-0.9,1.2,fire[5],alpha);
+
+    // Incandescent fist & lower S-swirl core
+    dot(fx,fy,3.6*scale,fire[5],alpha*0.96);
+    dot(fx,fy-0.5*scale,2.3*scale,fire[6],alpha);
+    line([fx-s*1.5*scale,fy-3*scale],[fx+s*0.8*scale,fy-10*scale],fire[6],alpha*0.72,1);
+
+    // Crisp rising ember sparks above the flame tips
+    const tipX=fx-s*3.6*scale+Math.sin(5.4+phase)*2.5*scale;
+    const drift=(phase*0.35)%1;
+    px(tipX,fy-h-2-drift*4,fire[5],1,1);
+    px(fx+s*4.5*scale,fy-h*0.78-drift*3,fire[4],1,1);
+    px(fx-s*6.5*scale,fy-h*0.60-drift*2,fire[3],1,1);
+   }
+
+   // Crisp 4-point star flare along the peak energy ring
+   function drawRingStar(sx,sy,size,alpha){
+    if(alpha<=0.02)return;
+    dot(sx,sy,size*0.65,fire[3],alpha*0.34);
+    line([sx-size,sy],[sx+size,sy],fire[4],alpha*0.92);
+    line([sx,sy-size],[sx,sy+size],fire[4],alpha*0.92);
+    const d=size*0.60;
+    line([sx-d,sy-d],[sx+d,sy+d],fire[3],alpha*0.62);
+    line([sx-d,sy+d],[sx+d,sy-d],fire[3],alpha*0.62);
+    line([sx-size*0.52,sy],[sx+size*0.52,sy],fire[5],alpha);
+    line([sx,sy-size*0.52],[sx,sy+size*0.52],fire[5],alpha);
+    px(sx-0.5,sy-0.5,fire[6],2,2);
+   }
+
+   function drawPeakRingAndGround(x,y,t){
+    const appear=ease(step(t,0.35,0.47));
+    const vanish=fade(t,0.63,0.75);
+    const vis=appear*vanish;
+    if(vis<=0.01)return;
+
+    const grow=mix(0.60,1.0,appear)+step(t,0.63,0.75)*0.08;
+    const cx=x,cy=y-35;
+    const rx=57*grow,ry=55*grow;
+
+    // Floor illumination strip beneath the mage & shockwave
+    px(x-72,floor,fire[2],144,1);
+    px(x-56,floor,fire[4],112,1);
+    px(x-40,floor,fire[5],80,1);
+    px(x-20,floor,fire[6],40,1);
+    px(x-64,floor+1,fire[1],128,1);
+    px(x-42,floor+1,fire[2],84,1);
+
+    // Giant circular fire halo clipped cleanly above floor
+    g.save();
+    g.beginPath();
+    g.rect(0,0,320,floor+1);
+    g.clip();
+
+    arc(cx,cy,rx+1,ry+1,0,tau,fire[1],vis*0.36,3);
+    arc(cx,cy,rx,ry,0,tau,fire[2],vis*0.86,2);
+    arc(cx,cy,rx-0.4,ry-0.4,-0.2,Math.PI+0.2,fire[3],vis*0.92,1);
+    arc(cx,cy,rx-0.4,ry-0.4,Math.PI+0.3,tau-0.3,fire[4],vis*0.80,1);
+
+    // Hot inner segments near the flanks & star intersections
+    arc(cx,cy,rx-0.5,ry-0.5,-0.52,0.52,fire[5],vis*0.92,1);
+    arc(cx,cy,rx-0.5,ry-0.5,Math.PI-0.52,Math.PI+0.52,fire[5],vis*0.92,1);
+    arc(cx,cy,rx-0.5,ry-0.5,-2.35,-1.82,fire[4],vis*0.9,1);
+    arc(cx,cy,rx-0.5,ry-0.5,-1.30,-0.78,fire[4],vis*0.9,1);
+
+    // 4-point star flares positioned along the ring
+    const stars=[
+     [-2.14,7.5],[-0.92,7.5],[2.64,6.5],[0.50,6.5]
+    ];
+    for(const [ang,sz] of stars){
+     const [sx,sy]=at(cx,cy,rx,ry,ang);
+     if(sy<=floor)drawRingStar(sx,sy,sz*mix(0.7,1,vis),vis);
+    }
+
+    // Sparse, detached radial fiery darts & spark motes floating outside the ring
+    for(let i=0;i<22;i++){
+     const ang=Math.PI+0.12+i*(Math.PI*1.36)/21+(rnd(i,1)-0.5)*0.11;
+     const rotAng=ang>tau?ang-tau:ang;
+     const gap=4+rnd(i,2)*9;
+     const r0=rx+gap;
+     const len=3+rnd(i,3)*10*appear;
+     const p0=at(cx,cy,r0,r0*0.97,rotAng);
+     const p1=at(cx,cy,r0+len,r0+len,rotAng);
+     if(p0[1]>floor-2||p1[1]>floor-2)continue;
+     const cIdx=i%5===0?5:i%3===0?4:i%2===0?3:2;
+     line(p0,p1,fire[cIdx],vis*(0.60+rnd(i,4)*0.38),1);
+     if(i%3===0){
+      const sp=at(cx,cy,r0+len+3+rnd(i,5)*5,r0+len+3+rnd(i,5)*5,rotAng);
+      if(sp[1]<floor-2)px(sp[0],sp[1],fire[i%6===0?6:5],1,1);
+     }
+    }
+    g.restore();
+
+    // Sweeping ground shockwave flame wings erupting left & right along floor
+    for(const d of [-1,1]){
+     const root=x+d*17;
+     const tip=x+d*72*appear;
+     poly([
+      [root,floor+1],
+      [x+d*30,floor-2],
+      [x+d*52*appear,floor-6*appear],
+      [tip,floor-13*appear],
+      [x+d*59*appear,floor-3],
+      [x+d*48*appear,floor+1]
+     ],fire[2],vis*0.92);
+     poly([
+      [root+d*2,floor+1],
+      [x+d*32,floor-1],
+      [x+d*50*appear,floor-4*appear],
+      [x+d*65*appear,floor-9*appear],
+      [x+d*53*appear,floor-1],
+      [x+d*38,floor+1]
+     ],fire[4],vis*0.96);
+     poly([
+      [root+d*7,floor+1],
+      [x+d*34,floor],
+      [x+d*54*appear,floor-4*appear],
+      [x+d*46*appear,floor+1]
+     ],fire[5],vis);
+     line([x+d*22,floor],[x+d*54*appear,floor],fire[6],vis*0.95,1);
+
+     // Fanned outward floor sparks
+     for(let k=0;k<5;k++){
+      const sx=x+d*(34+k*6.5);
+      const sy=floor-2-k*1.2;
+      const fan=0.35+k*0.16;
+      const len=(5+rnd(k+10,d)*10)*appear;
+      const ex=sx+d*Math.cos(fan)*len;
+      const ey=sy-Math.sin(fan)*len;
+      line([sx,sy],[ex,ey],fire[k%2?5:4],vis*0.86,1);
+      if(k%2===0)px(ex+d*2,ey-1,fire[6],1,1);
+     }
+    }
+   }
+
+   // Panel 3: 7 floating glowing ember orbs with wide sweeping curved dotted trails
+   const dissipOrbs=[
+    {x:-15,y:-59,tx:11,ty:16,sz:1.2,trail:6},
+    {x:-30,y:-45,tx:16,ty:12,sz:1.5,trail:6},
+    {x:-24,y:-29,tx:14,ty:6,sz:1.1,trail:5},
+    {x:-40,y:-18,tx:17,ty:-6,sz:1.5,trail:6},
+    {x:26,y:-41,tx:-13,ty:11,sz:1.4,trail:6},
+    {x:35,y:-33,tx:-16,ty:4,sz:1.3,trail:5},
+    {x:29,y:-14,tx:-12,ty:-11,sz:1.4,trail:6}
+   ];
+
+   function drawDissipationOrbs(x,y,t){
+    const u=step(t,0.70,1.0);
+    if(u<=0.01)return;
+    const vis=ease(u/0.16)*fade(u,0.68,1.0);
+    const drift=(u-0.46)*10;
+    for(let i=0;i<dissipOrbs.length;i++){
+     const o=dissipOrbs[i];
+     const pulse=0.84+0.16*Math.sin(t*22+i*1.7);
+     const a=vis*pulse;
+     const ox=x+o.x+Math.sign(o.x)*drift*0.45;
+     const oy=y+o.y-Math.max(0,drift)*0.55;
+     const p0=[ox+o.tx,oy+o.ty];
+     const p1=[ox+o.tx*0.45,oy+o.ty*0.95];
+     const p2=[ox,oy];
+     for(let k=1;k<=o.trail;k++){
+      const tu=k/(o.trail+1);
+      const pt=quadPoint(p0,p1,p2,tu);
+      if(a*tu>0.14){
+       g.globalAlpha=a*tu*0.78;
+       px(pt[0],pt[1],fire[tu>0.6?3:2],1,1);
+       g.globalAlpha=1;
+      }
+     }
+     dot(ox,oy,o.sz+1.4,fire[2],a*0.34);
+     dot(ox,oy,o.sz,fire[4],a*0.94);
+     px(ox-0.5,oy-0.5,fire[5],o.sz>1.2?2:1,o.sz>1.2?2:1);
+     px(ox,oy,fire[6],1,1);
+    }
+   }
+
+   function draw(t){
+    const x=160,y=floor;
+    const poseMix=ease(step(t,0.32,0.43))*fade(t,0.65,0.77);
+    const surge=ease(step(t,0.36,0.46))*fade(t,0.64,0.75);
+    const fistGlow=clamp(0.45+0.42*ease(t/0.22)+0.30*surge-0.45*step(t,0.88,1.0));
+    const rimLight=clamp(0.18*ease(t/0.22)+0.82*surge+0.20*fade(t,0.72,0.96));
+
+    const baseGlow=Math.max(0.22*ease(t/0.2)*fade(t,0.35,0.45),0.18*fade(t,0.72,0.98));
+    if(baseGlow>0.02){
+     g.globalAlpha=baseGlow;
+     px(x-20,floor,fire[2],40,1);
+     px(x-12,floor,fire[4],24,1);
+     g.globalAlpha=1;
+    }
+
+    drawTendrils(x,y,t);
+    drawPeakRingAndGround(x,y,t);
+
+    const fiL=[x+3,y-23],fiR=[x+16,y-29];
+    drawFist(fiL[0],fiL[1],fistGlow,1+poseMix*.18);
+    drawFist(fiR[0],fiR[1],fistGlow,1+poseMix*.18);
+
+    if(surge>0.01){
+     const flameScale=mix(0.35,1.0,surge);
+     drawFistFlame(fiL[0],fiL[1],-1,flameScale,t*28,surge);
+     drawFistFlame(fiR[0],fiR[1],1,flameScale,t*28+1.9,surge);
+    }
+
+    drawDissipationOrbs(x,y,t);
+   }
+
+   SpecialPreview.register('empower',{
+    draw,
+    poses:[0.22,0.52,0.84],
+    ms:1450
+   });
+  })();
+
+  /* Pure procedural Canvas 2D reconstruction of the `bless` (`bless fire`) special spell. */
+  (()=>{
+   const {tau,clamp,step,ease,fade,mix,rnd,at,px,dot,line,poly,arc,spark,floor,g}=SpecialPreview.helpers;
+
+   // Sampled from references/bless/concept-v1.png (deep amber -> cream-gold)
+   const gold=['#592e1d','#8c4923','#b6662b','#d68435','#efa945','#f7d16e','#fcf6cc'];
+   const robe=['#190c12','#3d141a','#5b1c20','#802926','#b6542b'];
+
+   function radialGlow(cx,cy,rx,ry,innerHex,midHex,alpha){
+    if(alpha<=.004||rx<=1||ry<=1)return;
+    g.save();
+    g.translate(cx,cy);
+    g.scale(1,ry/rx);
+    const grad=g.createRadialGradient(0,0,0,0,0,rx);
+    grad.addColorStop(0,innerHex);
+    grad.addColorStop(.45,midHex);
+    grad.addColorStop(1,'rgba(89,46,29,0)');
+    g.globalAlpha=alpha;
+    g.fillStyle=grad;
+    g.beginPath();
+    g.arc(0,0,rx,0,tau);
+    g.fill();
+    g.restore();
+   }
+
+   function diamondCrest(cx,cy,rx,ry,cOuter,cInner,alpha,hollow=false,needle=0,eyelet=false){
+    if(alpha<=0)return;
+    const x0=Math.round(cx),y0=Math.round(cy);
+    const pts=[[x0,y0-ry],[x0+rx,y0],[x0,y0+ry],[x0-rx,y0]];
+    if(hollow){
+     for(let i=0;i<4;i++)line(pts[i],pts[(i+1)%4],cOuter,alpha);
+     px(x0,y0-ry,cInner,1,1);px(x0,y0+ry,cInner,1,1);
+     px(x0-rx,y0,cInner,1,1);px(x0+rx,y0,cInner,1,1);
+     return;
+    }
+    poly(pts,cOuter,alpha);
+    const irx=Math.max(1,Math.round(rx*.56)),iry=Math.max(1,Math.round(ry*.56));
+    poly([[x0,y0-iry],[x0+irx,y0],[x0,y0+iry],[x0-irx,y0]],cInner,alpha);
+    line([x0-rx-needle,y0],[x0+rx+needle,y0],cInner,alpha*.75);
+    line([x0,y0-ry-needle],[x0,y0+ry+needle],cInner,alpha*.82);
+    if(eyelet){
+     const erx=Math.max(1,Math.floor(rx*.34)),ery=Math.max(1,Math.floor(ry*.34));
+     poly([[x0,y0-ery],[x0+erx,y0],[x0,y0+ery],[x0-erx,y0]],gold[0],alpha*.95);
+    }else{
+     px(x0,y0,gold[6],1,1);
+    }
+   }
+
+
+
+   function draw(t){
+    const x=160,y=floor;
+    const intro=ease(step(t,0,.18));
+    const surge=ease(step(t,.22,.48));
+    const peak=surge*fade(t,.56,.80);
+    const out=fade(t,.80,1);
+    const presence=intro*out;
+    if(presence<=.002)return;
+
+    // Clip soft ambient glow above bottom edge of stone floor strip so it doesn't spill into dark void
+    g.save();
+    g.beginPath();
+    g.rect(0,0,320,floor+6);
+    g.clip();
+    radialGlow(x,y-22,mix(34,58,peak),mix(26,48,peak),'rgba(239,169,69,0.55)','rgba(182,102,43,0.28)',presence*(.34+.52*peak));
+    if(peak>.03){
+     radialGlow(x,y-58,34,48,'rgba(247,209,110,0.42)','rgba(182,102,43,0.16)',peak*.55*out);
+    }
+    radialGlow(x,y+1,mix(34,50,peak),mix(7,10,peak),'rgba(247,209,110,0.48)','rgba(214,132,53,0.18)',presence*(.28+.30*peak));
+    g.restore();
+
+    // Rising slender vertical light beams from floor ring (signature of Anticipation panel)
+    const pillarPow=ease(step(t,.03,.17))*fade(t,.21,.44);
+    if(pillarPow>.01){
+     const specs=[[-24,13],[-18,22],[-13,10],[14,11],[18,23],[25,14]];
+     for(let i=0;i<specs.length;i++){
+      const [dx,h]=specs[i];
+      const hh=h*(.45+.55*pillarPow);
+      const sx=x+dx;
+      line([sx,y+1],[sx,y+1-hh],gold[3],pillarPow*.58);
+      line([sx,y+1],[sx,y+1-hh*.58],gold[5],pillarPow*.86);
+      px(sx,y,gold[6],1,1);
+     }
+    }
+
+    // Overhead curved blessing canopy arch
+    const archRx=mix(41,62,peak),archRy=mix(34,47,peak);
+    const archCy=y-mix(62,67,peak);
+    const crestY=archCy-archRy;
+
+    if(peak>.08){
+     radialGlow(x,crestY+4,26,18,'rgba(252,246,204,0.38)','rgba(239,169,69,0.14)',peak*.48*out);
+    }
+
+    // Sleek tapered golden canopy curve (bright cream-gold apex -> broken 1px amber tips)
+    const segs=48;
+    for(let i=0;i<segs;i++){
+     const u0=i/segs,u1=(i+1)/segs;
+     const a0=mix(Math.PI+.20,tau-.20,u0),a1=mix(Math.PI+.20,tau-.20,u1);
+     const midU=(u0+u1)*.5;
+     const cw=1-Math.abs(midU-.5)*2;
+     const threshold=mix(.72,.24,peak);
+     if(cw<threshold&&rnd(i,7)>.55+peak*.35)continue;
+     const p0=at(x,archCy,archRx,archRy,a0),p1=at(x,archCy,archRx,archRy,a1);
+     const colIdx=cw>.78&&peak>.42?6:cw>.50?5:cw>.26?4:2;
+     const a=presence*(.18+.82*Math.pow(cw,.85))*(.62+.38*peak);
+     line(p0,p1,gold[colIdx],a,cw>.76&&peak>.55?2:1);
+    }
+
+    // Apex 4-point star crest (hollow diamond in Anticipation/Dissipation, tall sharp star in Peak)
+    if(peak>.28){
+     const crx=Math.round(mix(3,5,peak)),cry=Math.round(mix(4,7.5,peak));
+     diamondCrest(x,crestY,crx,cry,gold[4],gold[6],presence,false,2);
+     px(x-crx-4,crestY,gold[5],1,1);
+     px(x+crx+4,crestY,gold[5],1,1);
+    }else{
+     diamondCrest(x,crestY,3,3,gold[4],gold[6],presence*.92,true);
+    }
+
+    // Descending blessing motes & whisper-thin vertical light threads
+    const dropCount=14;
+    const dropLife=ease(step(t,.24,.46))*fade(t,.76,.98);
+    if(dropLife>.01){
+     const lateFade=fade(t,.56,.80);
+     for(let i=0;i<dropCount;i++){
+      const keepLate=i===3||i===6||i===10;
+      const vis=keepLate?dropLife*(.48+.52*lateFade):dropLife*lateFade;
+      if(vis<=.03)continue;
+      const span=mix(-.82,.82,(i+.3)/(dropCount-.4));
+      const angle=-Math.PI*.5+span*(Math.PI*.38);
+      const anchor=at(x,archCy,archRx,archRy,angle);
+      const flankBonus=Math.abs(span)>.35?10:0;
+      const baseLen=12+rnd(i,11)*44+flankBonus;
+      const drift=step(t,.32,.92)*(9+rnd(i,13)*15);
+      const dropY=Math.min(y-7,anchor[1]+baseLen*(.45+.55*surge)+drift);
+      const dx=anchor[0];
+      if(dropY<=anchor[1]+3)continue;
+
+      // Short soft floating tail (10-20px at Peak, 7-11px in Dissipation) fading upward
+      const tailLen=mix(7+rnd(i,17)*4,10+rnd(i,17)*10,lateFade);
+      const threadTop=Math.max(anchor[1]+4,dropY-tailLen);
+      const mid1=mix(threadTop,dropY-1,.42),mid2=mix(threadTop,dropY-1,.74);
+      line([dx,threadTop],[dx,mid1],gold[1],vis*.24);
+      line([dx,mid1],[dx,mid2],gold[3],vis*.48);
+      line([dx,mid2],[dx,dropY-1],gold[5],vis*.80);
+
+      // Glowing lantern-drop mote
+      const big=i%3===1&&lateFade>.30;
+      dot(dx,dropY,big?2.2:1.2,gold[3],vis*.24);
+      px(dx,dropY-1,gold[4],1,3);
+      px(dx,dropY,gold[5],1,big?3:2);
+      px(dx,dropY,gold[6],1,1);
+      if(big&&rnd(i,19)>.5)spark(dx,dropY,2,gold,vis*.62);
+     }
+    }
+
+    // Ambient floating golden sparkles & dust motes inside the blessing dome
+    for(let i=0;i<22;i++){
+     const sx=x+(rnd(i,2)-.5)*mix(74,106,peak);
+     const baseY=y-14-rnd(i,3)*74;
+     const sy=baseY-t*8*(.4+rnd(i,4)*.6);
+     if(sy<crestY+5||sy>y-3)continue;
+     const twinkle=.35+.65*Math.abs(Math.sin(t*11+i*1.7));
+     const a=presence*twinkle*(i%3===0?.88:.55);
+     if(i%6===0)spark(sx,sy,1+(peak>.45&&i%12===0?1:0),gold,a);
+     else px(sx,sy,gold[i%2?5:4],1,1);
+    }
+
+    // Back half of floor halo ring
+    const ringRx=mix(29,44,peak)*(1-.08*(1-out));
+    const ringRy=mix(5.0,7.0,peak);
+    const ringCy=y+1;
+    arc(x,ringCy,ringRx,ringRy,Math.PI,tau,gold[3],presence*(.62+.28*peak),1);
+    if(peak>.30)arc(x,ringCy,ringRx,ringRy,Math.PI,tau,gold[5],presence*peak*.72,1);
+
+    // Back cardinal diamond crest (clearly visible behind mage at Peak)
+    const cardRx=peak>.35?5:3,cardRy=peak>.35?3:2;
+    diamondCrest(x,ringCy-ringRy,cardRx,cardRy,gold[4],gold[6],presence*(.65+.35*peak),peak<.25,peak>.35?1:0,peak>=.25);
+
+    // Blessed mage centered inside the floor ring
+
+
+    // Front half of floor halo ring
+    arc(x,ringCy,ringRx,ringRy,0,Math.PI,gold[3],presence*(.74+.26*peak),peak>.45?2:1);
+    arc(x,ringCy,ringRx,ringRy,0,Math.PI,gold[6],presence*(.42+.50*peak),1);
+
+    // Left, right, and front cardinal diamond rune crests with dark inner eyelets at Peak
+    const nLen=peak>.35?2:0;
+    diamondCrest(x-ringRx,ringCy,cardRx+1,cardRy,gold[4],gold[6],presence*(.80+.20*peak),peak<.25,nLen,peak>=.25);
+    diamondCrest(x+ringRx,ringCy,cardRx+1,cardRy,gold[4],gold[6],presence*(.80+.20*peak),peak<.25,nLen,peak>=.25);
+    diamondCrest(x,ringCy+ringRy,cardRx+1,cardRy+1,gold[4],gold[6],presence*(.88+.12*peak),peak<.25,nLen,peak>=.25);
+
+    // Fine perimeter sparkles lifting from the floor ring at peak
+    if(peak>.12){
+     for(let i=0;i<10;i++){
+      const a=rnd(i,23)*tau+t*1.2;
+      const p=at(x,ringCy,ringRx*(.85+rnd(i,29)*.25),ringRy,a);
+      const lift=rnd(i,31)*11*peak;
+      px(p[0],p[1]-lift,gold[i%2?6:5],1,1);
+     }
+    }
+   }
+
+   SpecialPreview.register('bless',{draw,poses:[.18,.50,.82],ms:1650});
+  })();
+}
