@@ -1,0 +1,18 @@
+{
+  "registeredIds": 12,
+  "totalIds": 189,
+  "comparisonPhasesChecked": 36,
+  "missingReferenceCheck": true,
+  "singleActiveReviewCheck": true,
+  "approvedSettingsLockCheck": true,
+  "conflictingApprovalImportRejected": true,
+  "runtimeImageDataInEngine": false,
+  "pageErrors": [],
+  "method": "Chromium set_content; localStorage availability varies by origin; actual file:// not tested in this run",
+  "sourceBuildNoChangePassed": true,
+  "approvedSourceModificationRejected": true,
+  "activeOnlySourceModificationAccepted": true,
+  "pixelExactRegressionFrames": 48,
+  "individualOverrideIsolationCheck": true,
+  "referenceZoomCheck": true
+}

@@ -1,0 +1,1001 @@
+{
+  "fire": {
+    "tier": 1,
+    "components": [
+      "fire"
+    ],
+    "body": {
+      "shadow": "#66362B",
+      "midtone": "#BF6137",
+      "highlight": "#ECA66E"
+    },
+    "aura": {
+      "tier": 1,
+      "kind": "flame",
+      "dark": "#70242E",
+      "mid": "#C84425",
+      "hot": "#FF8438",
+      "light": "#FFD078",
+      "core": "#FFF0B0",
+      "particles": 9
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "ember",
+        "flame"
+      ]
+    },
+    "combat": {
+      "travel": "flame",
+      "impact": "flame"
+    }
+  },
+  "ice": {
+    "tier": 1,
+    "components": [
+      "ice"
+    ],
+    "body": {
+      "shadow": "#305673",
+      "midtone": "#629EB6",
+      "highlight": "#C0E7ED"
+    },
+    "aura": {
+      "tier": 1,
+      "kind": "ice",
+      "dark": "#29445D",
+      "mid": "#4A7D9B",
+      "hot": "#8CCFE2",
+      "light": "#C6F4FF",
+      "core": "#E8FCFF",
+      "particles": 9
+    },
+    "invoke": {
+      "formation": "fall",
+      "motifs": [
+        "crystal",
+        "frost"
+      ]
+    },
+    "combat": {
+      "travel": "shard",
+      "impact": "ice"
+    }
+  },
+  "lightning": {
+    "tier": 1,
+    "components": [
+      "lightning"
+    ],
+    "body": {
+      "shadow": "#615137",
+      "midtone": "#B09649",
+      "highlight": "#F1DA83"
+    },
+    "aura": {
+      "tier": 1,
+      "kind": "bolt",
+      "dark": "#51432E",
+      "mid": "#997A33",
+      "hot": "#DAB54C",
+      "light": "#FFE66D",
+      "core": "#FFF4B3",
+      "particles": 9
+    },
+    "invoke": {
+      "formation": "fall",
+      "motifs": [
+        "bolt",
+        "spark"
+      ]
+    },
+    "combat": {
+      "travel": "bolt",
+      "impact": "bolt"
+    }
+  },
+  "earth": {
+    "tier": 1,
+    "components": [
+      "earth"
+    ],
+    "body": {
+      "shadow": "#514032",
+      "midtone": "#967049",
+      "highlight": "#CCAB79"
+    },
+    "aura": {
+      "tier": 1,
+      "kind": "stone",
+      "dark": "#42332D",
+      "mid": "#77563F",
+      "hot": "#B08555",
+      "light": "#D6B181",
+      "core": "#F0D3A0",
+      "particles": 9
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "stone",
+        "dust"
+      ]
+    },
+    "combat": {
+      "travel": "rock",
+      "impact": "stone"
+    }
+  },
+  "water": {
+    "tier": 1,
+    "components": [
+      "water"
+    ],
+    "body": {
+      "shadow": "#244969",
+      "midtone": "#427EAF",
+      "highlight": "#89BDE0"
+    },
+    "aura": {
+      "tier": 1,
+      "kind": "water",
+      "dark": "#1E405D",
+      "mid": "#316D9B",
+      "hot": "#50A9D8",
+      "light": "#8DDCF6",
+      "core": "#D9FAFF",
+      "particles": 10
+    },
+    "invoke": {
+      "formation": "sweep",
+      "motifs": [
+        "drop",
+        "wave"
+      ]
+    },
+    "combat": {
+      "travel": "wave",
+      "impact": "wave"
+    }
+  },
+  "wind": {
+    "tier": 1,
+    "components": [
+      "wind"
+    ],
+    "body": {
+      "shadow": "#31594D",
+      "midtone": "#6B9A79",
+      "highlight": "#B4D8A7"
+    },
+    "aura": {
+      "tier": 1,
+      "kind": "wind",
+      "dark": "#2D5046",
+      "mid": "#557F67",
+      "hot": "#94B998",
+      "light": "#BFE8C5",
+      "core": "#E4FFE8",
+      "particles": 9
+    },
+    "invoke": {
+      "formation": "sweep",
+      "motifs": [
+        "gust",
+        "dust"
+      ]
+    },
+    "combat": {
+      "travel": "cut",
+      "impact": "gust"
+    }
+  },
+  "akki": {
+    "tier": 2,
+    "components": [
+      "fire"
+    ],
+    "body": {
+      "shadow": "#58203B",
+      "midtone": "#BE3D4F",
+      "highlight": "#FF9379"
+    },
+    "aura": {
+      "tier": 2,
+      "kind": "flame",
+      "dark": "#651C43",
+      "mid": "#B82B48",
+      "hot": "#F54A50",
+      "light": "#FF9362",
+      "core": "#FFF3AD",
+      "particles": 15
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "flame",
+        "ember"
+      ]
+    },
+    "combat": {
+      "travel": "flame",
+      "impact": "inferno"
+    }
+  },
+  "heman": {
+    "tier": 2,
+    "components": [
+      "ice"
+    ],
+    "body": {
+      "shadow": "#393869",
+      "midtone": "#766BC4",
+      "highlight": "#B9B7F0"
+    },
+    "aura": {
+      "tier": 2,
+      "kind": "crystal",
+      "dark": "#38345F",
+      "mid": "#6258A8",
+      "hot": "#9D96E8",
+      "light": "#D0D1FF",
+      "core": "#F3F0FF",
+      "particles": 15
+    },
+    "invoke": {
+      "formation": "converge",
+      "motifs": [
+        "crystal",
+        "frost"
+      ]
+    },
+    "combat": {
+      "travel": "shard",
+      "impact": "crystal"
+    }
+  },
+  "asani": {
+    "tier": 2,
+    "components": [
+      "lightning"
+    ],
+    "body": {
+      "shadow": "#462B67",
+      "midtone": "#955BB9",
+      "highlight": "#ECC6EE"
+    },
+    "aura": {
+      "tier": 2,
+      "kind": "stormbolt",
+      "dark": "#3F245D",
+      "mid": "#8150AC",
+      "hot": "#BD75E7",
+      "light": "#EBC1FF",
+      "core": "#FFF2FF",
+      "particles": 15
+    },
+    "invoke": {
+      "formation": "fall",
+      "motifs": [
+        "bolt",
+        "bolt"
+      ]
+    },
+    "combat": {
+      "travel": "bolt",
+      "impact": "fork"
+    }
+  },
+  "pathaphi": {
+    "tier": 2,
+    "components": [
+      "earth"
+    ],
+    "body": {
+      "shadow": "#533B43",
+      "midtone": "#AB6553",
+      "highlight": "#E9AE75"
+    },
+    "aura": {
+      "tier": 2,
+      "kind": "quake",
+      "dark": "#4F343B",
+      "mid": "#97614F",
+      "hot": "#C78C65",
+      "light": "#E8B47E",
+      "core": "#FFE2B2",
+      "particles": 14
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "slab",
+        "stone"
+      ]
+    },
+    "combat": {
+      "travel": "rock",
+      "impact": "quake"
+    }
+  },
+  "wari": {
+    "tier": 2,
+    "components": [
+      "water"
+    ],
+    "body": {
+      "shadow": "#235365",
+      "midtone": "#379C9E",
+      "highlight": "#94E0CF"
+    },
+    "aura": {
+      "tier": 2,
+      "kind": "tide",
+      "dark": "#1E4B5E",
+      "mid": "#2A858C",
+      "hot": "#5CCAC4",
+      "light": "#9EF5DF",
+      "core": "#DAFFF1",
+      "particles": 15
+    },
+    "invoke": {
+      "formation": "converge",
+      "motifs": [
+        "wave",
+        "drop"
+      ]
+    },
+    "combat": {
+      "travel": "wave",
+      "impact": "surge"
+    }
+  },
+  "vayu": {
+    "tier": 2,
+    "components": [
+      "wind"
+    ],
+    "body": {
+      "shadow": "#245344",
+      "midtone": "#569B59",
+      "highlight": "#C9E88A"
+    },
+    "aura": {
+      "tier": 2,
+      "kind": "gale",
+      "dark": "#204738",
+      "mid": "#427A47",
+      "hot": "#79C567",
+      "light": "#C7EC91",
+      "core": "#EEFFCE",
+      "particles": 15
+    },
+    "invoke": {
+      "formation": "sweep",
+      "motifs": [
+        "gust",
+        "gust"
+      ]
+    },
+    "combat": {
+      "travel": "cut",
+      "impact": "gale"
+    }
+  },
+  "magma": {
+    "tier": 3,
+    "components": [
+      "earth",
+      "fire"
+    ],
+    "body": {
+      "shadow": "#30252B",
+      "midtone": "#92402E",
+      "highlight": "#E87938",
+      "spark": "#FFD369",
+      "core": "#FFD369",
+      "aura": "#D95C35",
+      "rim": "#F5A75A",
+      "markColors": {
+        "#": "#FFD369",
+        "+": "#FF9D49"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "magma",
+      "dark": "#44232D",
+      "mid": "#92402E",
+      "hot": "#E87938",
+      "light": "#F5A75A",
+      "core": "#FFD369",
+      "particles": 14
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "lava",
+        "stone"
+      ]
+    },
+    "combat": {
+      "travel": "rock",
+      "impact": "magma"
+    }
+  },
+  "mudmire": {
+    "tier": 3,
+    "components": [
+      "earth",
+      "water"
+    ],
+    "body": {
+      "shadow": "#302E23",
+      "midtone": "#716747",
+      "highlight": "#AAA06A",
+      "spark": "#C5E5A0",
+      "core": "#C5E5A0",
+      "aura": "#756E44",
+      "rim": "#A4BD77",
+      "markColors": {
+        "#": "#C5E5A0",
+        "+": "#8BC081"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "mud",
+      "dark": "#302E23",
+      "mid": "#716747",
+      "hot": "#AAA06A",
+      "light": "#A4BD77",
+      "core": "#C5E5A0",
+      "particles": 14
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "mud",
+        "drop"
+      ]
+    },
+    "combat": {
+      "travel": "blob",
+      "impact": "mud"
+    }
+  },
+  "dust": {
+    "tier": 3,
+    "components": [
+      "earth",
+      "wind"
+    ],
+    "body": {
+      "shadow": "#594A3B",
+      "midtone": "#AD9975",
+      "highlight": "#E5D4AE",
+      "spark": "#FFF1D0",
+      "core": "#FFF1D0",
+      "aura": "#BEA37A",
+      "rim": "#E3C99E",
+      "markColors": {
+        "#": "#FFF1D0",
+        "+": "#856A4D"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "dust",
+      "dark": "#594A3B",
+      "mid": "#AD9975",
+      "hot": "#BEA37A",
+      "light": "#E3C99E",
+      "core": "#FFF1D0",
+      "particles": 16
+    },
+    "invoke": {
+      "formation": "sweep",
+      "motifs": [
+        "dust",
+        "gust"
+      ]
+    },
+    "combat": {
+      "travel": "dust",
+      "impact": "dust"
+    }
+  },
+  "permafrost": {
+    "tier": 3,
+    "components": [
+      "earth",
+      "ice"
+    ],
+    "body": {
+      "shadow": "#293E51",
+      "midtone": "#63859B",
+      "highlight": "#B8D6E3",
+      "spark": "#DAFAFF",
+      "core": "#DAFAFF",
+      "aura": "#6795AA",
+      "rim": "#A0D7E6",
+      "markColors": {
+        "#": "#DAFAFF",
+        "+": "#82CCD8"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "frozen",
+      "dark": "#293E51",
+      "mid": "#63859B",
+      "hot": "#82CCD8",
+      "light": "#B8D6E3",
+      "core": "#DAFAFF",
+      "particles": 14
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "crystal",
+        "stone"
+      ]
+    },
+    "combat": {
+      "travel": "rock",
+      "impact": "frozen"
+    }
+  },
+  "magnet": {
+    "tier": 3,
+    "components": [
+      "earth",
+      "lightning"
+    ],
+    "body": {
+      "shadow": "#292736",
+      "midtone": "#625F78",
+      "highlight": "#A3A9BC",
+      "spark": "#FF729C",
+      "core": "#FF729C",
+      "aura": "#8C83A7",
+      "rim": "#C58BB7",
+      "markColors": {
+        "#": "#FFB7D0",
+        "+": "#D2B1E7"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "magnet",
+      "dark": "#40394F",
+      "mid": "#8C83A7",
+      "hot": "#C58BB7",
+      "light": "#A3A9BC",
+      "core": "#FFB7D0",
+      "particles": 12
+    },
+    "invoke": {
+      "formation": "converge",
+      "motifs": [
+        "metal",
+        "spark"
+      ]
+    },
+    "combat": {
+      "travel": "metal",
+      "impact": "magnet"
+    }
+  },
+  "mist": {
+    "tier": 3,
+    "components": [
+      "water",
+      "fire"
+    ],
+    "body": {
+      "shadow": "#536C70",
+      "midtone": "#9DBDB7",
+      "highlight": "#DDECE7",
+      "spark": "#F5FFF9",
+      "core": "#F5FFF9",
+      "aura": "#94BCB1",
+      "rim": "#C4DDD2",
+      "markColors": {
+        "#": "#F5FFF9",
+        "+": "#5D8C82"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "mist",
+      "dark": "#536C70",
+      "mid": "#829D99",
+      "hot": "#9DBDB7",
+      "light": "#C4DDD2",
+      "core": "#F5FFF9",
+      "particles": 14
+    },
+    "invoke": {
+      "formation": "sweep",
+      "motifs": [
+        "fog",
+        "drop"
+      ]
+    },
+    "combat": {
+      "travel": "cloud",
+      "impact": "mist"
+    }
+  },
+  "hail": {
+    "tier": 3,
+    "components": [
+      "water",
+      "ice"
+    ],
+    "body": {
+      "shadow": "#4B729D",
+      "midtone": "#A2C5E6",
+      "highlight": "#F0F8FF",
+      "spark": "#B9F5FF",
+      "core": "#B9F5FF",
+      "aura": "#8EB6DD",
+      "rim": "#C6EBFF",
+      "markColors": {
+        "#": "#24365C",
+        "+": "#B9F5FF"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "hail",
+      "dark": "#4B729D",
+      "mid": "#8EB6DD",
+      "hot": "#A2C5E6",
+      "light": "#C6EBFF",
+      "core": "#F0F8FF",
+      "particles": 17
+    },
+    "invoke": {
+      "formation": "fall",
+      "motifs": [
+        "frost",
+        "crystal"
+      ]
+    },
+    "combat": {
+      "travel": "shard",
+      "impact": "hail"
+    }
+  },
+  "monsoon": {
+    "tier": 3,
+    "components": [
+      "water",
+      "wind"
+    ],
+    "body": {
+      "shadow": "#153D50",
+      "midtone": "#287F8B",
+      "highlight": "#69CBD0",
+      "spark": "#A3FFE9",
+      "core": "#A3FFE9",
+      "aura": "#389AA6",
+      "rim": "#7AE9D3",
+      "markColors": {
+        "#": "#A3FFE9",
+        "+": "#62DFBC"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "rain",
+      "dark": "#153D50",
+      "mid": "#287F8B",
+      "hot": "#389AA6",
+      "light": "#7AE9D3",
+      "core": "#A3FFE9",
+      "particles": 18
+    },
+    "invoke": {
+      "formation": "fall",
+      "motifs": [
+        "rain",
+        "gust"
+      ]
+    },
+    "combat": {
+      "travel": "wave",
+      "impact": "rain"
+    }
+  },
+  "shockstream": {
+    "tier": 3,
+    "components": [
+      "water",
+      "lightning"
+    ],
+    "body": {
+      "shadow": "#242B69",
+      "midtone": "#345EBE",
+      "highlight": "#53BFFF",
+      "spark": "#E8FF85",
+      "core": "#E8FF85",
+      "aura": "#487FE2",
+      "rim": "#6AD5FF",
+      "markColors": {
+        "#": "#E8FF85",
+        "+": "#76ECF4"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "shockstream",
+      "dark": "#242B69",
+      "mid": "#345EBE",
+      "hot": "#53BFFF",
+      "light": "#76ECF4",
+      "core": "#E8FF85",
+      "particles": 16
+    },
+    "invoke": {
+      "formation": "sweep",
+      "motifs": [
+        "wave",
+        "bolt"
+      ]
+    },
+    "combat": {
+      "travel": "wave",
+      "impact": "shockstream"
+    }
+  },
+  "thunderstorm": {
+    "tier": 3,
+    "components": [
+      "wind",
+      "lightning"
+    ],
+    "body": {
+      "shadow": "#272D40",
+      "midtone": "#515D78",
+      "highlight": "#9DA6C2",
+      "spark": "#D8FF72",
+      "core": "#D8FF72",
+      "aura": "#687596",
+      "rim": "#A7B97E",
+      "markColors": {
+        "#": "#D8FF72",
+        "+": "#9EC85E"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "thunder",
+      "dark": "#272D40",
+      "mid": "#515D78",
+      "hot": "#687596",
+      "light": "#A7B97E",
+      "core": "#D8FF72",
+      "particles": 16
+    },
+    "invoke": {
+      "formation": "fall",
+      "motifs": [
+        "bolt",
+        "cloud"
+      ]
+    },
+    "combat": {
+      "travel": "bolt",
+      "impact": "thunder"
+    }
+  },
+  "heatwave": {
+    "tier": 3,
+    "components": [
+      "wind",
+      "fire"
+    ],
+    "body": {
+      "shadow": "#713028",
+      "midtone": "#CC7339",
+      "highlight": "#F4C16C",
+      "spark": "#FFF2B0",
+      "core": "#FFF2B0",
+      "aura": "#DA834A",
+      "rim": "#F5B961",
+      "markColors": {
+        "#": "#FFF2B0",
+        "+": "#9B4232"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "heat",
+      "dark": "#713028",
+      "mid": "#CC7339",
+      "hot": "#DA834A",
+      "light": "#F5B961",
+      "core": "#FFF2B0",
+      "particles": 15
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "ember",
+        "gust"
+      ]
+    },
+    "combat": {
+      "travel": "cut",
+      "impact": "heat"
+    }
+  },
+  "chillgale": {
+    "tier": 3,
+    "components": [
+      "wind",
+      "ice"
+    ],
+    "body": {
+      "shadow": "#30555D",
+      "midtone": "#62A9AF",
+      "highlight": "#ADE8E7",
+      "spark": "#E5FFFF",
+      "core": "#E5FFFF",
+      "aura": "#68B5B7",
+      "rim": "#A1DBD1",
+      "markColors": {
+        "#": "#E5FFFF",
+        "+": "#42918E"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "chillgale",
+      "dark": "#30555D",
+      "mid": "#62A9AF",
+      "hot": "#68B5B7",
+      "light": "#A1DBD1",
+      "core": "#E5FFFF",
+      "particles": 17
+    },
+    "invoke": {
+      "formation": "sweep",
+      "motifs": [
+        "gust",
+        "frost"
+      ]
+    },
+    "combat": {
+      "travel": "cut",
+      "impact": "chill"
+    }
+  },
+  "plasma": {
+    "tier": 3,
+    "components": [
+      "fire",
+      "lightning"
+    ],
+    "body": {
+      "shadow": "#351A55",
+      "midtone": "#8D39B0",
+      "highlight": "#D96EEA",
+      "spark": "#FFB5F8",
+      "core": "#FFB5F8",
+      "aura": "#AB55CC",
+      "rim": "#DE8EE7",
+      "markColors": {
+        "#": "#FFB5F8",
+        "+": "#EE88CD"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "plasma",
+      "dark": "#351A55",
+      "mid": "#8D39B0",
+      "hot": "#D96EEA",
+      "light": "#DE8EE7",
+      "core": "#FFB5F8",
+      "particles": 16
+    },
+    "invoke": {
+      "formation": "converge",
+      "motifs": [
+        "plasma",
+        "bolt"
+      ]
+    },
+    "combat": {
+      "travel": "orb",
+      "impact": "plasma"
+    }
+  },
+  "scald": {
+    "tier": 3,
+    "components": [
+      "fire",
+      "ice"
+    ],
+    "body": {
+      "shadow": "#65394B",
+      "midtone": "#C76B63",
+      "highlight": "#E9B3A6",
+      "spark": "#FFF1DE",
+      "core": "#FFF1DE",
+      "aura": "#CC7D79",
+      "rim": "#E8A798",
+      "markColors": {
+        "#": "#FFF1DE",
+        "+": "#A6485C"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "steam",
+      "dark": "#65394B",
+      "mid": "#C76B63",
+      "hot": "#CC7D79",
+      "light": "#E8A798",
+      "core": "#FFF1DE",
+      "particles": 15
+    },
+    "invoke": {
+      "formation": "rise",
+      "motifs": [
+        "fog",
+        "ember"
+      ]
+    },
+    "combat": {
+      "travel": "cloud",
+      "impact": "steam"
+    }
+  },
+  "frostvolt": {
+    "tier": 3,
+    "components": [
+      "ice",
+      "lightning"
+    ],
+    "body": {
+      "shadow": "#303C79",
+      "midtone": "#727DD0",
+      "highlight": "#B2B9F5",
+      "spark": "#E6D5FF",
+      "core": "#E6D5FF",
+      "aura": "#8188D7",
+      "rim": "#B3A9F0",
+      "markColors": {
+        "#": "#E6D5FF",
+        "+": "#C39AF0"
+      }
+    },
+    "aura": {
+      "tier": 3,
+      "kind": "frostvolt",
+      "dark": "#303C79",
+      "mid": "#727DD0",
+      "hot": "#8188D7",
+      "light": "#B3A9F0",
+      "core": "#E6D5FF",
+      "particles": 16
+    },
+    "invoke": {
+      "formation": "converge",
+      "motifs": [
+        "crystal",
+        "bolt"
+      ]
+    },
+    "combat": {
+      "travel": "shard",
+      "impact": "frostvolt"
+    }
+  }
+}

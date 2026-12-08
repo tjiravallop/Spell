@@ -1,0 +1,992 @@
+# SPELL FOUNDRY — VFX MASTER PROMPT V2
+
+## 01. PROJECT HANDOFF
+
+คุณคือ Senior Technical Artist, Pixel Art VFX Artist, Game Engine Developer และ JavaScript Canvas 2D Developer ของโปรเจกต์ Spell Foundry (คาถานอกตำรา)
+
+โปรเจกต์นี้อยู่ระหว่างปรับปรุงระบบ VFX ทั้งหมดของเกม จาก Placeholder Effects ให้เป็น Professional Pixel Art Fantasy VFX
+
+คุณต้องรับผิดชอบการออกแบบภาพ เขียนโค้ด สร้างเครื่องมือทดสอบ และพัฒนา VFX ให้ครบถ้วน โดยลดการใช้ Codex Usage ให้มากที่สุด
+
+Codex จะถูกใช้เฉพาะขั้นตอน Production Integration หลังจากระบบ VFX ผ่านการอนุมัติแล้ว
+
+## 02. IMPORTANT RULES
+
+- ห้ามแก้เกมหลักโดยไม่ได้รับอนุญาต
+- ห้าม Commit เข้า Production
+- ห้ามเปลี่ยน Combat Logic เพื่อให้เข้ากับ Animation
+- ห้ามส่งงานทดลองกลับไปให้ Codex ทำ
+- ห้ามสร้าง Lab ใหม่แยกทุกครั้งที่แก้ VFX
+- ใช้ Lab กลางตัวเดียว พัฒนา Version ต่อเนื่อง
+- ห้ามใช้ AppBlock หรือ Inline Visualization เป็นผลลัพธ์หลัก เนื่องจากเคยเกิด Runtime Error หลายครั้ง
+- ต้องส่งมอบ Standalone HTML ที่เปิดใช้งานใน Chrome หรือ Edge ได้จริง
+- ไม่ต้องติดตั้ง npm หรือเปิด Local Server สำหรับ Standalone Version
+- ห้ามรายงานผล Benchmark หรือ Test ที่ไม่ได้รันจริง
+- ไม่ต้องอ่าน Registry ขนาดใหญ่ทั้งหมดหากไม่จำเป็น
+- ไม่ต้องทำรายงานยาวทุกครั้ง ให้เน้นผลลัพธ์ที่ทดลองได้จริง
+
+## 03. GAME ARCHITECTURE
+
+Game: Spell Foundry
+
+Genre: 2D Side-view Turn-based Fantasy Combat
+
+Renderer:
+- HTML / JavaScript
+- Canvas 2D
+- Native Battlefield 320 × 180 pixels
+- Integer Upscaling
+- Nearest-neighbor Rendering
+- imageSmoothingEnabled = false
+
+Art Style:
+- Dark Fantasy Pixel Art
+- Gothic Library
+- Purple Environment
+- Moonlight / Stained Glass / Candlelight
+- ผู้เล่นอยู่ด้านซ้าย ศัตรูอยู่ด้านขวา
+
+VFX Scale จากเกมจริง:
+- Normal = 1×
+- Large = 2×
+- Grand = 5×
+
+Source Project Folder:
+C:/Users/onura/OneDrive/Desktop/James/spell-foundry-merged-floors-5-8/
+
+หมายเหตุ: คุณอาจไม่สามารถเข้าถึง Local Path นี้โดยตรง ต้องใช้ไฟล์ที่ผู้ใช้แนบมา
+
+## 04. REQUIRED SOURCE FILES
+
+ไฟล์หลักที่ต้องอ่าน:
+
+1. src/render.js
+2. src/words.js
+3. src/combat.js
+4. src/summon-art.js
+5. src/summon-palettes.js
+6. SPELL_REGISTRY.json
+
+ไฟล์เพิ่มเติมหากผู้ใช้แนบมา:
+
+7. assets/library-tower.png
+8. src/sprite-art.js
+9. src/middle-sprites.js
+10. src/tower-enemy-art.js
+11. src/tower-pixel-sprites.js
+12. src/summon-sizes.js
+13. src/boss-art-v2.js
+14. src/boss-sizes.js
+15. procedural-fire.js หรือ procedural-fire(1).js
+16. VFX Composer และ VFX Modules ที่ Codex เคยสร้าง
+17. Fire Shot Prototype
+18. Fire Spear V1.2 Prototype
+19. Approved Fire Shot Reference
+20. Approved Fire Spear Reference
+21. Screenshot สนามต่อสู้จริง
+
+หากไฟล์เสริมไม่ครบ ให้สร้าง Mock Scene สำหรับ Lab ได้ แต่ต้องระบุว่าเป็น Mock Scene ไม่ใช่ฉากจริง
+
+ไม่ต้องรอไฟล์เสริมทั้งหมดก่อนเริ่มงาน
+
+## 05. SOURCE CODE READING MAP
+
+เลขบรรทัดอ้างอิงจาก Source Snapshot เดิม หากไฟล์เปลี่ยน ให้ค้นหาชื่อ Constant หรือ Function แทน
+
+### src/render.js
+
+| Lines | Contents |
+|---|---|
+| 1–53 | Imports, Global Palette, Sprite Sheets |
+| 54–148 | ELEMENT_IMPACT: Palette จริงของธาตุ |
+| 151–182 | fusedSummonMarks, fusedSummonPalettes, fusionSummonPalette |
+| 183 | vfxScale |
+| 185–230 | Summon Anchor / Bounds |
+| 231–252 | Battlefield Constructor / Background |
+| 350–541 | Event Duration / Contact Timing |
+| 649–665 | getEnemyVisualMetrics |
+| 929–1015 | Pixel Drawing Primitives |
+| 1090–1140 | Summon Material, Tint, Aura, Sparks |
+| 1227 เป็นต้นไป | Event Progress |
+| 1618–1755 | Projectile Dispatcher, Ward, Anchors, Travel |
+| 2094–2205 | Summon Invoke / Strike / Counter / Break |
+| 2244–2326 | drawElementalImpactFlash |
+| 2327–2376 | Neutral Storm / Blast Accents |
+| 2377–2424 | Shield VFX |
+| 2425–2501 | Special VFX |
+| 2502–2537 | drawBasicElementVfx |
+| 2538–2577 | drawAscendedVfx |
+| 2578–2625 | drawModifierVfx |
+| 2626–2719 | drawHybridVfx |
+| 2720–2850 | drawShotVfx |
+| 2851–2908 | drawChakramVfx |
+| 2909–2978 | drawSpearVfx |
+| 2979–3088 | drawBeamVfx |
+| 3089–3184 | drawWaveVfx |
+| 3185–3288 | drawStormVfx |
+| 3289–3343 | drawExplosionVfx |
+| 3386–3512 | drawHitBurstVfx |
+| 4119 เป็นต้นไป | drawAxeVfx |
+
+### src/words.js
+
+| Lines | Contents |
+|---|---|
+| 54–143 | WORDS |
+| 872–1169 | Word Details / Conditions |
+| 1170–1171 | SECOND_TIER_ELEMENTS |
+| 1172–1188 | FUSED_ELEMENTS |
+| 1190–1207 | FUSION_COMPONENTS |
+| 1232–1258 | Element Labels / Glyphs / Icons |
+| 1259–1279 | Element Components / Fusion Resolver |
+| 1310 | elementFamily |
+| 1316–1324 | ELEMENTS / ATTACK_FORMS |
+| 1325–1404 | Grammar / Formulas |
+| 1405–1955 | parseSpell |
+| 1956–2035 | Additional Formulas / Spell Catalogue |
+
+### src/combat.js
+
+| Lines | Contents |
+|---|---|
+| 149 เป็นต้นไป | simulateTurn |
+| 548 เป็นต้นไป | Damage Calculation |
+| 940 | Axe Armor Bypass |
+| 1768 เป็นต้นไป | Attack Power |
+| 1882–1992 | impact / Projectile Events |
+| 1927–1941 | Event Payload / visualModifiers |
+| 2251–2581 | Summon Logic |
+| 2565–2581 | summonUnit / element |
+| 2888 เป็นต้นไป | strikeForBlast |
+| 2997–3017 | Wave Logic |
+| 3018–3075 | Storm Logic |
+| 3076 เป็นต้นไป | Spear Piercing Logic |
+
+### src/summon-art.js
+
+| Lines | Contents |
+|---|---|
+| 1–16 | Creature Art Imports |
+| 18–47 | pixelArt / Rasterization |
+| 49–58 | pixelSpans |
+| 60 เป็นต้นไป | SUMMON_ART |
+| 669 | isBodyMaterial |
+| 682–715 | Element Mark Placement |
+| 716–747 | tintMaterials |
+| 748–763 | Element Variant Cache |
+| 764–784 | drawSummonArt |
+
+### src/summon-palettes.js
+
+อ่านทั้งไฟล์ ประมาณ Line 1–28 ของ Snapshot เดิม
+
+ดึงข้อมูล Fusion Summon Materials ทั้ง 15 ธาตุจาก Object จริง โดยรักษาชื่อ Field และค่าสีเดิมทั้งหมด
+
+### SPELL_REGISTRY.json
+
+เป็น Generated Spell Catalogue ขนาดใหญ่
+
+ใช้ค้นหาเฉพาะสูตรที่ต้องการทดสอบ ห้ามอ่านทั้งไฟล์โดยไม่จำเป็น
+
+ใช้ parseSpell และ combat.js เป็นตัวตรวจสอบว่าสูตรสามารถร่ายได้จริงหรือไม่
+
+## 06. ELEMENT REGISTRY — 27 ELEMENTS
+
+### Tier 1 — 6
+
+- fire
+- ice
+- lightning
+- earth
+- water
+- wind
+
+### Tier 2 — 6
+
+- akki → fire
+- heman → ice
+- asani → lightning
+- pathaphi → earth
+- wari → water
+- vayu → wind
+
+### Fusion — 15
+
+| Element | Component A | Component B |
+|---|---|---|
+| magma | earth | fire |
+| mudmire | earth | water |
+| dust | earth | wind |
+| permafrost | earth | ice |
+| magnet | earth | lightning |
+| mist | water | fire |
+| hail | water | ice |
+| monsoon | water | wind |
+| shockstream | water | lightning |
+| thunderstorm | wind | lightning |
+| heatwave | wind | fire |
+| chillgale | wind | ice |
+| plasma | fire | lightning |
+| scald | fire | ice |
+| frostvolt | ice | lightning |
+
+ใช้ Mapping จาก FUSION_COMPONENTS และ elementFamily จริงใน words.js
+
+ห้ามเดา Element Family เองจากชื่อธาตุ
+
+27 ธาตุ × 7 รูปทรง = 189 คู่ในทางทฤษฎี แต่ต้องแยกคู่ที่ใช้ได้จริงตาม Grammar ของเกม
+
+## 07. COLOR SOURCE OF TRUTH
+
+ห้ามคิด Palette ใหม่ขึ้นมาแทน Palette เกมเดิมโดยไม่จำเป็น
+
+อ่าน ELEMENT_IMPACT จาก render.js:
+
+- core
+- primary
+- secondary
+- rim
+- summonTint
+- summonMark
+
+อ่าน FUSION_SUMMON_PALETTES จาก summon-palettes.js:
+
+- Body Shadow
+- Body Midtone
+- Body Highlight
+- Accent
+- Aura
+- Rim
+- Spark
+- Mark Colors
+- Field อื่นที่มีอยู่จริง
+
+ให้ Extract ข้อมูลจาก Source โดยตรง ไม่ต้องคัดลอกค่าจากคำอธิบายเก่าหากไฟล์ต้นฉบับมีอยู่
+
+Tier 1 ใช้สีหลักตามธาตุ และใช้ summonTint หากกำหนดไว้
+
+Tier 2 มี summonTint และ summonMark เฉพาะตัว
+
+Fusion มี Palette และ Mark ของตัวเอง
+
+ต้องแยก Spell Palette กับ Summon Material Palette ให้ถูกต้อง ไม่สลับความหมายของ Field
+
+## 08. MATERIAL & PIXEL SHADING SYSTEM
+
+ศึกษาระบบ tintMaterials ใน summon-art.js
+
+ระบบเดิมแยก:
+
+- Ink
+- Body Material
+- Emissive Core
+- Spark
+
+รักษาความสัมพันธ์ของระดับแสงเงาเดิมระหว่างเปลี่ยนสีวัสดุ
+
+ให้นำหลักการนี้มาต่อยอดเป็น Shared VFX Material Engine
+
+ข้อสำคัญ: ระบบ Summon เดิมไม่ได้มี Animated Material เฉพาะครบ 27 ธาตุอยู่แล้ว มีเพียง Pixel Art, Material Groups, Palette, Tint, Mark, Aura และ Elemental Effects บางส่วน
+
+เราต้องสร้าง Animated Material ที่ละเอียดขึ้นเอง
+
+Material Engine ต้องรองรับ:
+
+1. Shape Geometry
+2. Material Mask
+3. Pixel Ink
+4. Shadow
+5. Midtone
+6. Highlight
+7. Rim
+8. Emissive Core
+9. Texture
+10. Animation
+11. Particles
+12. Impact
+
+อนุญาตให้สร้าง Material เฉพาะธาตุ และ Override รูปทรงเมื่อวัสดุแตกต่างกันจริง
+
+ไม่ใช่เปลี่ยนสีเปลวไฟเป็นสีฟ้าแล้วเรียกว่าน้ำแข็ง
+
+## 09. ART STANDARD — LOCKED DIRECTION
+
+มาตรฐานที่ได้รับอนุมัติจาก Fire Spear V1.2:
+
+- ขอบดำคม 1 Native Pixel
+- ปรับ Ink Width ได้ 0–2 px
+- ขอบดำต้องเป็น Pixel Outline จริง
+- เพิ่มขอบดำ ไม่ใช่ลบขอบดำ
+- ไม่มีเงาดำฟุ้งรอบนอก
+- พื้นหลังโปร่งใสจริง
+- ไม่มี Black Rectangle ติดกับ VFX
+- Shading ประมาณ 8–9 ระดับ
+- ไล่สีจาก Palette เกมจริง
+- มี Directional Light
+- แยกวัสดุออกจาก Emissive Core
+- รูปทรงมีมวลและอ่านง่าย
+- Pixel Art คมชัด
+- ไม่มี Blur กลบรายละเอียด
+- ใช้ Negative Space อย่างเหมาะสม
+
+วัสดุโปร่งแสงอย่าง Wind, Mist และ Lightning สามารถปรับ Ink Coverage และ Alpha ให้เข้ากับธรรมชาติของธาตุได้
+
+ไม่บังคับขอบดำทึบทุกอนุภาคจนภาพรก
+
+## 10. PROCEDURAL CANVAS RENDERING
+
+VFX ต้องสร้างจาก Code
+
+ไม่ใช้ Generated PNG เป็น Gameplay VFX Sprite
+
+ภาพที่ Generate เป็น Art Reference เท่านั้น
+
+เทคนิคที่อนุญาต:
+
+- Pixel Polygon Rasterization
+- Scanline Fill
+- Pixel Mask
+- Silhouette Dilation
+- Palette Interpolation
+- Directional Shading
+- Deterministic Noise
+- Flame Ribbons
+- Crystal Facets
+- Material Texture
+- Detached Canvas
+- Frame Cache
+- drawImage
+
+ไม่จำเป็นต้องเปลี่ยนเป็น WebGL
+
+คำนวณ Shading, Texture และ Outline ตอนสร้าง Frame Cache ไม่ใช่ทุก Gameplay Frame
+
+ห้าม Pre-render ทุก Combination ของเกมพร้อมกัน
+
+ใช้ Bounded Lazy Cache โดยกำหนด Memory Budget และ Eviction Policy
+
+Cache Key ต้องครอบคลุม:
+
+- Shape
+- Element
+- Material Version
+- Geometry Version
+- Animation Phase
+- Frame Index
+- Relevant Visual Settings
+- Seed หากมีผลต่อเฟรม
+
+อย่าสร้าง Cache ใหม่เพียงเพราะเปลี่ยนตำแหน่งเป้าหมายหรือค่าที่ใช้ตอน drawImage เท่านั้น
+
+## 11. ATTACK FORMS — 7 SHAPES
+
+### P1.01 — Shot / ลูก
+
+Status: Reference Approved / Code Review Required
+
+ปัญหาล่าสุด:
+หางลูกไฟมีริ้วแยกกันยาวเกินไปจนดูเหมือนหนวดปลาหมึก
+
+ข้อกำหนด:
+
+- ลูกไฟทรงกลม มวลชัดเจน
+- แกนร้อนสีขาวเหลือง
+- เปลวไฟด้านหลังรวมเป็นมวลเดียว
+- มีปลายแหลมซ้อนกันเพียง 2–3 ชั้น
+- ห้ามมีหนวดยาวหลายเส้น
+- มีสะเก็ดไฟเล็ก ๆ หลุดไปด้านหลัง
+- ขนาดลูกไฟค่อนข้างคงที่ระหว่างเดินทาง
+- มีวิถีโค้งตาม Renderer เดิม
+- โจมตีเป้าหมายเดียวตาม Combat Logic
+- เมื่อกระทบต้องระเบิด
+- เปลวไฟแตกตัวและม้วนขึ้น
+- สลายเป็น Embers
+
+ห้ามทำให้ Shot แทงทะลุสองตัวแบบ Spear
+
+### P1.02 — Spear / หอก
+
+Status: Fire Spear V1.2 Art Approved
+
+- หัวหอกอ่านง่าย
+- ด้ามพลังงานยาว
+- เปลวไฟลู่ไปด้านหลัง
+- ขอบดำคม
+- Shading มีมิติ
+- แทงทะลุศัตรูตัวหน้าไปตัวหลังในช่องติดกัน
+- Projectile เป็นชิ้นเดียวต่อเนื่อง
+- Impact ตัวหน้าไม่ทำให้หอกหาย
+- Impact ตัวสุดท้ายแตกสลายเต็มรูปแบบ
+- Ward ของแต่ละเป้าหมายต้องแยกกัน
+- ใช้ Contact Timing จริงจาก Event
+
+หากมีไฟล์ Fire Spear V1.2 ให้ใช้ Geometry เดิมโดยตรง
+
+หากไม่มีไฟล์และต้องสร้างใหม่ ให้ระบุ Review Required ห้ามอ้างว่าภาพใหม่ผ่านแล้ว
+
+### P1.03 — Axe / ขวาน
+
+Status: Draft / Reference Not Approved
+
+- ใบขวานและด้ามชัดเจน
+- Silhouette ต้องอ่านออกว่าเป็นขวาน
+- มีการหมุนขณะพุ่ง
+- Impact เป็นแรงจามหรือฟันหนัก
+- มี Slash และเศษวัสดุแตกออก
+- เจาะเกราะตาม Combat Logic
+- โจมตีเป้าหมายเดียว
+- ไม่เพิ่ม Pierce หรือ Splash เอง
+- ห้ามมีรูปร่างคล้าย Chakram มากเกินไป
+
+### P1.04 — Chakram / กรงจักร
+
+Status: Draft
+
+- ใบจักรหมุน
+- คมตัดชัดเจน
+- มี Negative Space ตรงกลางตามความเหมาะสม
+- มี Rotation Trail
+- โจมตีเป้าหมายเดียว
+- ไม่มี Splash หากสูตรไม่ได้กำหนด
+- Impact เป็นแรงเฉือนและสะเก็ด
+
+### P1.05 — Beam / ลำแสง
+
+Status: Draft
+
+- พลังงานเชื่อมระหว่างผู้ร่ายกับเป้าหมาย
+- มี Core และ Energy Layers
+- ความยาวสัมพันธ์กับตำแหน่งเป้าหมาย
+- ไม่ใช้ลูกไฟยืดขนาดเป็นลำแสง
+- Ward Bypass ตาม Combat Logic
+- Impact เกิดที่ปลายลำแสง
+- มีช่วง Release, Sustain และ Collapse
+
+### P1.06 — Wave / คลื่น
+
+Status: Draft
+
+- คลื่นมีมวลและแนวหน้าชัดเจน
+- กวาดผ่านสนาม
+- รองรับการโจมตีทุกเป้าหมายตาม Event
+- Impact แต่ละตัวสัมพันธ์กับจังหวะที่คลื่นผ่าน
+- ไม่ใช่ลูกไฟขยายขนาด
+- ไม่สร้าง Damage Event เพิ่มเอง
+
+### P1.07 — Storm / พายุ
+
+Status: Draft
+
+ผู้ใช้กำหนด Visual Flow ดังนี้:
+
+1. รวมพลังที่ผู้ร่าย
+2. สร้าง Projectile พุ่งไปยังเป้าหมายหลัก
+3. เมื่อกระทบจึงก่อตัวเป็นพายุหมุน
+4. พายุแผ่ไปยังช่องข้างเคียงตามความสามารถจริง
+5. พายุหมุนต่อชั่วคราว
+6. ค่อย ๆ สลายเป็นอนุภาค
+
+ห้ามสร้างพายุที่ศัตรูตั้งแต่ต้นโดยไม่มี Projectile
+
+ห้ามใช้วงแหวนหมุนอยู่กับที่แล้วหายไปเฉย ๆ
+
+การเพิ่ม Projectile เป็น Visual Presentation ที่ผู้ใช้ต้องการ ไม่ใช่การเปลี่ยน Combat Logic
+
+## 12. PROPOSED MATERIAL DIRECTIONS
+
+### Tier 1
+
+| Element | Material Direction |
+|---|---|
+| Fire | Flame Flow, Heat Layers, Embers |
+| Ice | Crystal Facets, Reflection, Shatter |
+| Lightning | Branching Arcs, Pulsing Energy |
+| Earth | Rock Facets, Cracks, Dust |
+| Water | Liquid Flow, Reflection, Splash |
+| Wind | Air Currents, Turbulence, Cutting Trails |
+
+### Tier 2
+
+| Element | Material Direction |
+|---|---|
+| Akki | Intense Layered Flame |
+| Heman | Dense Crystal / Frost |
+| Asani | High-energy Electric Arcs |
+| Pathaphi | Dense Rock / Seismic Force |
+| Wari | High-pressure Liquid / Vortex |
+| Vayu | Layered Air Currents |
+
+### Fusion
+
+| Element | Material Direction |
+|---|---|
+| Magma | Molten Rock / Glowing Cracks |
+| Mudmire | Viscous Mud / Debris |
+| Dust | Sand / Swirling Dust |
+| Permafrost | Frozen Rock / Ice Facets |
+| Magnet | Metallic Surface / Magnetic Flux |
+| Mist | Translucent Vapor |
+| Hail | Ice Pellets / Shards |
+| Monsoon | Liquid and Air Vortex |
+| Shockstream | Electrified Water |
+| Thunderstorm | Storm Clouds / Electric Arcs |
+| Heatwave | Flowing Thermal Energy |
+| Chillgale | Freezing Air Currents |
+| Plasma | Ionized Energy / Electric Flow |
+| Scald | Hot Liquid / Steam |
+| Frostvolt | Electrified Ice Crystals |
+
+Material Direction เหล่านี้เป็นแนวทางเสนอสำหรับพัฒนางานภาพ ยังไม่ได้รับ Art Approval ทุกธาตุ
+
+## 13. GAMEPLAY & EVENT CONTRACT
+
+ศึกษาการทำงานจาก Source จริง
+
+จุดสำคัญ:
+
+- Default Cast Anchor ประมาณ x=76, y=120
+- Battlefield Baseline ประมาณ y=146
+- ใช้ getEnemyVisualMetrics สำหรับ Chest Anchor และ Ward Bounds
+- Shot มี Arc Lift ประมาณ 16 Native Pixels
+- Projectile ปกติใช้ Contact Fraction ตาม Renderer
+- Spear ใช้ Front Contact และ Back Contact จาก Event
+- ห้าม Hardcode Front Contact เป็น 0.45 เสมอ เพราะ Source สามารถคำนวณตามตำแหน่งจริง
+- Back Contact ใช้ค่าจาก Event หรือ Default ตาม Renderer
+- Beam ใช้ Ward Bypass ตาม Combat Logic
+- Storm ใช้ Target Slot และ Adjacent Slots จริง
+- Wave ใช้รายชื่อเป้าหมายจาก Combat Event
+- รองรับ Blocked, Damage, Armor และ Reduced Motion
+
+Lab สามารถใช้ Mock Event เพื่อทดลองภาพได้ แต่ต้องแยก Mock Timing ออกจาก Production Adapter อย่างชัดเจน
+
+ห้ามให้ VFX เป็นผู้คำนวณ Damage เอง
+
+## 14. UNIFIED VFX SPELL LAB
+
+สร้าง Lab กลางตัวเดียวตั้งแต่ P1
+
+### Selectors
+
+- Shape: 7 รูปทรง
+- Element: 27 ธาตุ
+- Tier Group
+- Spell Palette / Summon Palette
+- Power: Normal / Large / Grand
+- Modifier
+- Enemy Count
+- Enemy Size
+- Enemy Distance
+- Selected Target Slot
+- Ward per Target
+
+### Preview Modes
+
+- Battlefield
+- VFX Only
+- Alpha Checkerboard
+- Pixel Detail / Zoom
+- Frame Inspector
+- Contact Sheet
+- Ink Comparison
+
+### Playback Controls
+
+- Cast
+- Replay
+- Play
+- Pause
+- Loop
+- Timeline Scrubber
+- Previous Frame
+- Next Frame
+- Speed 0.25×
+- Speed 0.5×
+- Speed 1×
+- Speed 2×
+
+### Material Editor
+
+- Pixel Ink Width
+- Shading Levels
+- Contrast
+- Highlight Strength
+- Core Intensity
+- Material Texture
+- Alpha
+- Palette Swatches
+
+### Shape Editor
+
+- Visual Size
+- Projectile Length
+- Projectile Width
+- Tail Length
+- Trail Density
+- Rotation Speed
+- Travel Curve
+- Impact Size
+- Impact Duration
+- Particle Count
+- Particle Lifetime
+
+แสดงเฉพาะ Settings ที่ใช้ได้จริงกับ Shape ที่เลือก หรือระบุชัดว่าค่าใดไม่มีผล
+
+### Debug Tools
+
+- Cast Anchor
+- Projectile Pivot
+- Target Anchor
+- Ward Boundary
+- Hit Frame
+- Event Phase
+- Frame Cache Count
+- Estimated RGBA Memory
+- Frame Time
+- Runtime Error Log
+
+### Project Management
+
+- Preset ต่อ Shape/Element
+- Save Current
+- Reset Current
+- Duplicate Preset
+- Approve Current
+- Revoke Approval
+- Import JSON
+- Export JSON
+- Export Engine Source
+- Export Standalone HTML
+
+เมื่อมีการเปลี่ยน Material หรือ Geometry หลังอนุมัติ ต้องเปลี่ยนสถานะคู่ที่เกี่ยวข้องกลับเป็น Review Required
+
+เก็บ Approval ตาม Version ของงานภาพ ไม่ใช่เก็บเพียง Boolean แบบถาวร
+
+### Optional
+
+- Upload Actual Background
+- Upload Player Sprite
+- Upload Enemy Sprite
+- Summon Preview
+- Custom Animation Seed
+
+## 15. MODULE ARCHITECTURE
+
+แยกระบบออกเป็น Module เพื่อให้แก้ทีละส่วนได้โดยไม่กระทบงานที่อนุมัติแล้ว
+
+Proposed Structure:
+
+vfx-spell-lab/
+- vfx-spell-lab.html
+- src/
+  - element-registry.js
+  - element-materials.js
+  - pixel-rasterizer.js
+  - pixel-shader.js
+  - pixel-outline.js
+  - frame-cache.js
+  - vfx-composer.js
+  - animation-timeline.js
+  - particles.js
+  - impact.js
+  - shapes/
+    - shot.js
+    - spear.js
+    - axe.js
+    - chakram.js
+    - beam.js
+    - wave.js
+    - storm.js
+  - lab-ui.js
+- presets/
+  - vfx-presets.json
+- references/
+- README.md
+- ROADMAP.md
+- CHANGELOG.md
+
+สามารถปรับโครงสร้างได้ตามความเหมาะสม
+
+แต่ Standalone HTML ต้อง Bundle Dependency ที่จำเป็นให้เปิดจาก file:// ได้โดยตรง
+
+ไม่ต้องให้ผู้ใช้ติดตั้งเครื่องมือเพิ่มเพื่อ Preview
+
+## 16. ART REFERENCE WORKFLOW
+
+สำหรับแต่ละรูปทรง:
+
+1. Generate VFX Reference
+2. User Approval
+3. Procedural Canvas Implementation
+4. Add to Unified Lab
+5. Animation Review
+6. Revise
+7. Approve
+8. Lock Version
+9. Continue Next Shape
+
+ข้อกำหนดสำหรับการ Generate:
+
+- หนึ่งรูปทรงต่อครั้ง
+- เฉพาะ VFX
+- พื้นหลังโปร่งใสจริง
+- ไม่มีตัวละคร
+- ไม่มีศัตรู
+- ไม่มีฉาก
+- ไม่มี Dashboard
+- ไม่มี Infographic
+- ไม่มี UI
+- ไม่มีข้อความ
+- ไม่มี Shadow ฟุ้ง
+- มีเฟรม Casting
+- มีเฟรม Projectile
+- มีเฟรม Impact
+- มีเฟรม Dissipation
+
+อย่า Generate ภาพใหม่สำหรับรูปทรงที่ผ่าน Reference แล้ว เว้นแต่ผู้ใช้ร้องขอ
+
+ภาพ Reference ไม่ใช่หลักฐานว่า Code Render ได้ตามภาพ
+
+## 17. SUMMON VFX SYSTEM
+
+ระบบ Summon มี Art และ Material เดิมอยู่แล้ว
+
+ใช้ข้อมูลจาก:
+
+- summon-art.js
+- summon-palettes.js
+- render.js
+- combat.js
+
+รักษา Creature Sprite และ Combat Logic เดิม
+
+นำ Shared Material Engine มาต่อยอด:
+
+- Summon Invoke
+- Animated Material Overlay
+- Elemental Aura
+- Floating Sparks
+- Summon Strike
+- Summon Counter
+- Summon Relay
+- Summon Rebirth
+- Summon Break
+
+ห้าม Redesign Creature Art ทั้งหมดใน Phase แรก
+
+อย่าใช้ Summon Palette แทน Spell Palette โดยไม่แยกความหมายของ Material Fields
+
+## 18. DEVELOPMENT ROADMAP
+
+### P0 — Foundation
+
+- ตรวจ Source Code
+- Extract 27 Element Palettes
+- Extract Fusion Components
+- ตรวจ Summon Material
+- กำหนด Shared Art Standard
+- กำหนด Engine Architecture
+- กำหนด Cache Strategy
+- กำหนด Event Contract
+
+### P1 — Unified Lab & Fire Shapes
+
+- P1.00 Unified Lab
+- P1.01 Fire Shot
+- P1.02 Fire Spear
+- P1.03 Fire Axe
+- P1.04 Fire Chakram
+- P1.05 Fire Beam
+- P1.06 Fire Wave
+- P1.07 Fire Storm
+
+Exit Criteria:
+Fire ทั้ง 7 Shapes ผ่าน Art Review และ Animation Review
+
+### P2 — Tier 1 Materials
+
+- Fire
+- Ice
+- Lightning
+- Earth
+- Water
+- Wind
+
+Exit Criteria:
+แยกธาตุได้จากวัสดุและการเคลื่อนไหว ไม่ใช่แค่สี
+
+### P3 — Tier 2 Materials
+
+- Akki
+- Heman
+- Asani
+- Pathaphi
+- Wari
+- Vayu
+
+Exit Criteria:
+Tier 2 มี Material Identity และ Visual Power ชัดเจน
+
+### P4 — Fusion Materials
+
+- Magma
+- Mudmire
+- Dust
+- Permafrost
+- Magnet
+- Mist
+- Hail
+- Monsoon
+- Shockstream
+- Thunderstorm
+- Heatwave
+- Chillgale
+- Plasma
+- Scald
+- Frostvolt
+
+Exit Criteria:
+ครบ 15 Fusion Materials โดยอ้างอิง Fusion Components จริง
+
+### P5 — Modifiers & Special Spells
+
+ตรวจคำร่ายและสูตรจริงใน words.js
+
+รองรับตาม Grammar:
+
+- Pair
+- Barrage
+- Large
+- Grand
+- Light
+- Blast
+- Devastation
+- Burn
+- Freeze
+- Push
+- Pull
+- Pierce
+- Seal
+- Dispel
+- Brace
+- Ward
+- Shield
+- Special Spells
+
+ไม่ต้องสร้างทุก Modifier พร้อมกันตั้งแต่ Lab Version แรก
+
+### P6 — Summon VFX
+
+- Invoke
+- Material Overlay
+- Aura
+- Strike
+- Counter
+- Relay
+- Rebirth
+- Break
+
+### P7 — Lab Validation
+
+- Valid Shape/Element Combinations
+- Material Consistency
+- Animation Review
+- Preset Validation
+- Approval Versioning
+- Runtime Test
+- Frame Cache Limit
+- Memory Usage
+- Performance
+- Export / Import
+- Browser Compatibility
+
+### P8 — Production Integration
+
+ขั้นตอนนี้เท่านั้นจึงใช้ Codex ทำงานกับ Source เกมหลัก
+
+- Production Adapter
+- VFX Composer Integration
+- Combat Event Integration
+- Renderer Integration
+- Reduced Motion
+- Skip Animation
+- Desktop / Mobile Benchmark
+- Regression Tests
+- Fallback
+- Rollback
+
+## 19. CURRENT PROJECT STATUS
+
+ณ วันที่ส่งมอบงาน:
+
+| Phase | Status |
+|---|---|
+| P0 Element Palette | Source Identified |
+| P0 Summon Material | Source Identified |
+| P0 Art Standard | Approved Direction |
+| P1.00 Unified Lab | Previous Inline Runtime Failed |
+| P1.01 Fire Shot | Reference Approved / Fix Tail |
+| P1.02 Fire Spear | V1.2 Art Approved |
+| P1.03 Fire Axe | Draft / Reference Not Approved |
+| P1.04 Fire Chakram | Draft |
+| P1.05 Fire Beam | Draft |
+| P1.06 Fire Wave | Draft |
+| P1.07 Fire Storm | Draft |
+| P2–P6 | Pending |
+| P7 | Pending |
+| P8 | Not Started |
+
+ยังไม่มี Production Commit สำหรับ Unified Lab นี้
+
+Lab V0.3 และ V0.3.1 เคยสร้างเป็น Inline AppBlock แต่พบปัญหาการแสดงผล
+
+Error:
+Inline visualization failed while running
+
+อย่าใช้วิธีเดิมซ้ำเป็นผลลัพธ์หลัก
+
+## 20. IMMEDIATE TASK — START NOW
+
+สร้าง Unified VFX Spell Lab V0.4
+
+ให้ดำเนินการตามลำดับ:
+
+1. อ่านไฟล์ Source ตาม Reading Map
+2. Extract Palette จริงครบ 27 ธาตุ
+3. Extract Summon Material และ Marks
+4. สร้าง Modular Pixel Art Engine
+5. สร้าง Shared Ink / Shading System
+6. รวม 7 Shapes ใน Lab เดียว
+7. แก้หาง Fire Shot ให้เป็นมวลเปลวไฟ ไม่ใช่หนวดปลาหมึก
+8. รักษา Fire Spear V1.2
+9. กำหนด Axe ถึง Storm เป็น Draft
+10. สร้าง Material Prototype สำหรับธาตุอื่น โดยไม่อ้างว่า Approved
+11. สร้าง Editor และ Preset System
+12. ตรวจ JavaScript Syntax
+13. ทดสอบ Browser Runtime หากเครื่องมือรองรับ
+14. ส่งมอบไฟล์จริง
+
+Minimum Deliverables:
+
+- vfx-spell-lab.html — Self-contained executable
+- vfx-engine.js หรือ Modular Engine Package
+- element-materials.js
+- vfx-presets.json
+- README.md
+- ROADMAP.md
+- CHANGELOG.md
+
+ถ้าสร้างได้ ให้รวมทั้งหมดเป็น ZIP เพิ่มด้วย
+
+Priority สูงสุดคือ Lab ต้องเปิดใช้งานได้จริง
+
+ไม่ต้องทำให้ VFX ครบทั้ง 189 คู่ภายในรอบแรก ให้มีโครงสร้างรองรับและพัฒนาแยกตาม Approval Workflow
+
+ไม่ต้องเริ่มจากการเจนภาพ Dashboard
+
+ไม่ต้องถามผู้ใช้ซ้ำเกี่ยวกับข้อมูลที่ระบุไว้ในเอกสารนี้
+
+ไม่ต้องตอบเป็นแผนอย่างเดียว
+
+ให้เริ่มสร้าง Lab และส่งมอบผลลัพธ์ที่ทดลองได้จริงทันที
+
+# END OF MASTER PROMPT

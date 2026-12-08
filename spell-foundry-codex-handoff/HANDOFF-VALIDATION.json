@@ -1,0 +1,12 @@
+{
+  "buildGuardNoChange": "pass",
+  "externalReferenceBuild": "pass",
+  "registryUnchanged": true,
+  "runtimeScriptsMatchOfflineHTML": true,
+  "overrides": 189,
+  "registeredIds": 12,
+  "referenceAssets": 16,
+  "approvedIdsInInitialState": 0,
+  "browserTestThisHandoff": false,
+  "gameSourceComplete": false
+}

@@ -1,0 +1,3692 @@
+{
+  "schema": 1,
+  "sharedRevision": "4371f43f2a7e4628c45f615ebea630b9f1acee91fdc0b8cd272ecad639bf146b",
+  "entries": {
+    "fire_shot": {
+      "id": "fire_shot",
+      "shape": "shot",
+      "element": "fire",
+      "title": "Fire Shot",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "cast",
+          "path": "references/fire_shot/cast.webp",
+          "source": "image(3).webp",
+          "sha256": "764d3b7ba41f48f2d1c7067f228ad8380f0ada8c3ff41f80802567d930826331",
+          "width": 1254,
+          "height": 1254
+        },
+        {
+          "role": "projectile",
+          "path": "references/fire_shot/projectile.webp",
+          "source": "image(4).webp",
+          "sha256": "d1525061e9269893f4f4cf8de1a0f57fb2627c55aebc3c1220b12f2829b517d8",
+          "width": 1254,
+          "height": 1254
+        },
+        {
+          "role": "impact",
+          "path": "references/fire_shot/impact.webp",
+          "source": "image(5).webp",
+          "sha256": "73d6f836610bedf935177a3d385abd0c86f1c8bc5a701c9ed026a47f00024235",
+          "width": 1254,
+          "height": 1254
+        }
+      ],
+      "phaseRows": {},
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5913bef6b3bc523a28f33f968318043627b6db1f591b4f99e6a0f474fd70c33f"
+    },
+    "ice_shot": {
+      "id": "ice_shot",
+      "shape": "shot",
+      "element": "ice",
+      "title": "Ice Shot",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/ice_shot/sheet.webp",
+          "source": "image(6).webp",
+          "sha256": "24eb57d46a79caaee3eef2e80937582bbc915ae8de2a10620dea950368451291",
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "role": "hero",
+          "path": "references/ice_shot/hero.webp",
+          "source": "image(7).webp",
+          "sha256": "9f91033a9c655b12ca73961969449ac07240790b4ccb2a30ff310ee96bbf3a02",
+          "width": 1774,
+          "height": 887
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.27
+        ],
+        "projectile": [
+          0.3,
+          0.47
+        ],
+        "impact": [
+          0.48,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "36d5a3f54971ad725036a066dfad0a7b8a5224c5869aa5bc886f89699b2bcf78"
+    },
+    "lightning_shot": {
+      "id": "lightning_shot",
+      "shape": "shot",
+      "element": "lightning",
+      "title": "Lightning Shot",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/lightning_shot/sheet.webp",
+          "source": "image(9).webp",
+          "sha256": "6487cd4830a70c51de15bb97326022adea60e1735ead82a43a058c24717a572c",
+          "width": 2048,
+          "height": 682
+        },
+        {
+          "role": "hero",
+          "path": "references/lightning_shot/hero.webp",
+          "source": "image(8).webp",
+          "sha256": "4f6f09fdf8fb7d69d7691651801d9d9c2f64d2483cc13c8323f8c0b1e74471b1",
+          "width": 1774,
+          "height": 887
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.33
+        ],
+        "projectile": [
+          0.35,
+          0.61
+        ],
+        "impact": [
+          0.64,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "d7dc406d58863454aabca8fd9da023b7d6d14906b6ca9d298a245c9cc613c77d"
+    },
+    "earth_shot": {
+      "id": "earth_shot",
+      "shape": "shot",
+      "element": "earth",
+      "title": "Earth Shot",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/earth_shot/sheet.webp",
+          "source": "image(10).webp",
+          "sha256": "11d4140576c5a46cb9ac5b44a0491262b16698218e55a89b957765b90bb8ce2b",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "942f93f37cca1cd83c297019594bbe891837fafeba99e7ab4559208ffe27a265"
+    },
+    "water_shot": {
+      "id": "water_shot",
+      "shape": "shot",
+      "element": "water",
+      "title": "Water Shot",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/water_shot/sheet.webp",
+          "source": "image(20261126-152627).webp",
+          "sha256": "2eb0297a9c3992b1e4d48b2b7cc0b8c524732b94f489fea21d21e90c2d2b1c5c",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "72698fa3bef17d553cc125ed61a8b9ef67d9cab7ca64d1dad1c40ed1474bb755"
+    },
+    "wind_shot": {
+      "id": "wind_shot",
+      "shape": "shot",
+      "element": "wind",
+      "title": "Wind Shot",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/wind_shot/sheet.webp",
+          "source": "image(20261126-152806).webp",
+          "sha256": "e0e1aa34c1c1a0c3904fd82253471c5a084d2b0813c85504fd1fd892130991f8",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "d555483a4bdf64966c14f0a358bf618a11e2acd3ee09aa196a0d267438685f25"
+    },
+    "akki_shot": {
+      "id": "akki_shot",
+      "shape": "shot",
+      "element": "akki",
+      "title": "Akki Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "f4a5fb54628369183107fcfbc5d09d6c4858a727622702daf1557d116b2fe9bd"
+    },
+    "heman_shot": {
+      "id": "heman_shot",
+      "shape": "shot",
+      "element": "heman",
+      "title": "Heman Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c4dce3d124acdcb1019c0e547d3bc9a6e36bf02f2a771954856d403d867b9c7d"
+    },
+    "asani_shot": {
+      "id": "asani_shot",
+      "shape": "shot",
+      "element": "asani",
+      "title": "Asani Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "aca8047d614ab88b08c61c2653495fea6a8a432d0562c1efda506f3526111264"
+    },
+    "pathaphi_shot": {
+      "id": "pathaphi_shot",
+      "shape": "shot",
+      "element": "pathaphi",
+      "title": "Pathaphi Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "9425273dcbc387e543d4970911ad42943bbac2d428e01617d38c2db128a9cf5a"
+    },
+    "wari_shot": {
+      "id": "wari_shot",
+      "shape": "shot",
+      "element": "wari",
+      "title": "Wari Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7a6707f7159044ea67f1014db019ed9ae8eaa50d68f95ba0ac5769f361bdc469"
+    },
+    "vayu_shot": {
+      "id": "vayu_shot",
+      "shape": "shot",
+      "element": "vayu",
+      "title": "Vayu Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5391d9bfddd5d176e545f3b55fddf35104adc5ae3e10bab83dbcbcf8d8954951"
+    },
+    "magma_shot": {
+      "id": "magma_shot",
+      "shape": "shot",
+      "element": "magma",
+      "title": "Magma Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a5f34fe3276057f60bd038d764ae86ffec948c9bf9e1ebed2b6571c8b3dedce6"
+    },
+    "mudmire_shot": {
+      "id": "mudmire_shot",
+      "shape": "shot",
+      "element": "mudmire",
+      "title": "Mudmire Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "af397edd7e2f3f601d17e1e2370fd43a1f95c426147eca7a327219fe2a828f34"
+    },
+    "dust_shot": {
+      "id": "dust_shot",
+      "shape": "shot",
+      "element": "dust",
+      "title": "Dust Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "530dda170ebb27c16b34f423603fa4179d35fff626c0057e099461b97d9c3b65"
+    },
+    "permafrost_shot": {
+      "id": "permafrost_shot",
+      "shape": "shot",
+      "element": "permafrost",
+      "title": "Permafrost Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "adccd613843407ae4f6fc07b314a672fe2b80582683150b22bec049b944ec55c"
+    },
+    "magnet_shot": {
+      "id": "magnet_shot",
+      "shape": "shot",
+      "element": "magnet",
+      "title": "Magnet Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "78b5a4fbbd47cbb53f3041fe57f26ac50dec1137992599e2a874a0b6c729d769"
+    },
+    "mist_shot": {
+      "id": "mist_shot",
+      "shape": "shot",
+      "element": "mist",
+      "title": "Mist Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "8fdd9d6b937dd9fc317344ddb905ffa13630ef2e341c54814eb79ccb49ee970c"
+    },
+    "hail_shot": {
+      "id": "hail_shot",
+      "shape": "shot",
+      "element": "hail",
+      "title": "Hail Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a3f938ebbb590098f2599ae32eee221cff311bd048995cd629a63e657f46dd68"
+    },
+    "monsoon_shot": {
+      "id": "monsoon_shot",
+      "shape": "shot",
+      "element": "monsoon",
+      "title": "Monsoon Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "217c99dad1b188a1f0ae22254de7b14d8f98d93813020bc3010d8e50b5d9fbb7"
+    },
+    "shockstream_shot": {
+      "id": "shockstream_shot",
+      "shape": "shot",
+      "element": "shockstream",
+      "title": "Shockstream Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "ddd81dc3da5b26ee9a5a9ad2357199cce12972fac0acbe8e05e41210f136aeda"
+    },
+    "thunderstorm_shot": {
+      "id": "thunderstorm_shot",
+      "shape": "shot",
+      "element": "thunderstorm",
+      "title": "Thunderstorm Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "dc25b977c23a629f0ce97a6c70b90742cb0cfa8ec19ca83a42ed6d49485a3907"
+    },
+    "heatwave_shot": {
+      "id": "heatwave_shot",
+      "shape": "shot",
+      "element": "heatwave",
+      "title": "Heatwave Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "71722c96abbad26546bc2391ed702fb1ef3cdae93ecdc30073929f128a9aec73"
+    },
+    "chillgale_shot": {
+      "id": "chillgale_shot",
+      "shape": "shot",
+      "element": "chillgale",
+      "title": "Chillgale Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "f11b0a6a0ac3f7a35c7142ad6c7cb8f18db11e950f65677ed5cf137b99ae0c41"
+    },
+    "plasma_shot": {
+      "id": "plasma_shot",
+      "shape": "shot",
+      "element": "plasma",
+      "title": "Plasma Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7a458a26a0e83c9472c84c539fdab0cc447ac9de172ebcefff9a3c20714da5ce"
+    },
+    "scald_shot": {
+      "id": "scald_shot",
+      "shape": "shot",
+      "element": "scald",
+      "title": "Scald Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "ec17b719c050f0630927b6f3aad1036efecf8c0880ff26cdac7e42d08b0c901d"
+    },
+    "frostvolt_shot": {
+      "id": "frostvolt_shot",
+      "shape": "shot",
+      "element": "frostvolt",
+      "title": "Frostvolt Shot",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "0fcac60273f30a5046f569b44060d7cde603e32d1b4fd23a5f8b4d587f56ec6f"
+    },
+    "fire_spear": {
+      "id": "fire_spear",
+      "shape": "spear",
+      "element": "fire",
+      "title": "Fire Spear",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/fire_spear/sheet.webp",
+          "source": "image(20261126-154814).webp",
+          "sha256": "fc7991cf2b03084ff531c23ec648dcf14bbc6a50404004db4786eb52aa5c87b9",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.39,
+          0.6
+        ],
+        "impact": [
+          0.62,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5f7841b362002ae8e2e2220eb034053e750dd37ab5c470a65073c10c82bbda5b"
+    },
+    "ice_spear": {
+      "id": "ice_spear",
+      "shape": "spear",
+      "element": "ice",
+      "title": "Ice Spear",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/ice_spear/sheet.webp",
+          "source": "image(20261126-155306).webp",
+          "sha256": "67610e8646d45a7654acfd47197c153d62838eae353d3a93aac4a868b81681df",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b7fd4835a88570ac00b3a18666c0c893eeb64a81645d53f2339ee36417df1a6d"
+    },
+    "lightning_spear": {
+      "id": "lightning_spear",
+      "shape": "spear",
+      "element": "lightning",
+      "title": "Lightning Spear",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/lightning_spear/sheet.webp",
+          "source": "image(20261126-155351).webp",
+          "sha256": "f1af39622c310f714059fc7f04db941f3ddb3fca6d268c4aed6ef780c38110e2",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "1ace56a818c542761113cb69c645920eded53cccd11831950407c916f9a070ed"
+    },
+    "earth_spear": {
+      "id": "earth_spear",
+      "shape": "spear",
+      "element": "earth",
+      "title": "Earth Spear",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/earth_spear/sheet.png",
+          "source": "image(1).png",
+          "sha256": "20c46bef59ded92547b9c2df8d800afec1c206c1da04fb530064156bfb037dec",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "df0fe22f56f8e5f080275450edb0da044e2d57f8fef088ee266f54fded0b3e28"
+    },
+    "water_spear": {
+      "id": "water_spear",
+      "shape": "spear",
+      "element": "water",
+      "title": "Water Spear",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/water_spear/sheet.webp",
+          "source": "image(20261126-155910).webp",
+          "sha256": "968a67684e6b5bda2e1471553b8e40d974b1eb671852fb320c0b6b9bebaf537b",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "6679384c70aa78dff495a2ae63083de257e90dfe4c9444605504d9057fe79782"
+    },
+    "wind_spear": {
+      "id": "wind_spear",
+      "shape": "spear",
+      "element": "wind",
+      "title": "Wind Spear",
+      "referenceStatus": "registered",
+      "assets": [
+        {
+          "role": "sheet",
+          "path": "references/wind_spear/sheet.webp",
+          "source": "image(20261126-155704).webp",
+          "sha256": "675b1ddb329ae7a96fb87bfd39928aa6d0ad342cde3458fea88fced520e2f829",
+          "width": 2048,
+          "height": 682
+        }
+      ],
+      "phaseRows": {
+        "cast": [
+          0,
+          0.34
+        ],
+        "projectile": [
+          0.36,
+          0.6
+        ],
+        "impact": [
+          0.61,
+          1
+        ]
+      },
+      "implementation": "legacy-procedural-draft",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7ee4e040a3deda62776210f2948b296a8bb59db6048c887bd1272e92ba6dc8d5"
+    },
+    "akki_spear": {
+      "id": "akki_spear",
+      "shape": "spear",
+      "element": "akki",
+      "title": "Akki Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "df0edce0c0a1d3d5ef68c59c3472ca705403a412ce7973c479be514730935f7d"
+    },
+    "heman_spear": {
+      "id": "heman_spear",
+      "shape": "spear",
+      "element": "heman",
+      "title": "Heman Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "48f5c414e8aa3d2d473b41b6a4989a99e5c7e1cc23ff8b0d4c84a4c9cfd27aeb"
+    },
+    "asani_spear": {
+      "id": "asani_spear",
+      "shape": "spear",
+      "element": "asani",
+      "title": "Asani Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e36a94249551bae0402d87f7351a04220de597f395c3402d02e803ac2081f855"
+    },
+    "pathaphi_spear": {
+      "id": "pathaphi_spear",
+      "shape": "spear",
+      "element": "pathaphi",
+      "title": "Pathaphi Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e2cb7ccda749b250502af7669d326d4f823ddb94056a0ce542d8dca9208d9756"
+    },
+    "wari_spear": {
+      "id": "wari_spear",
+      "shape": "spear",
+      "element": "wari",
+      "title": "Wari Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5d348f3cf4833f9cc79b659559a0767cbcbedb8d83b2250d5715729527d6c541"
+    },
+    "vayu_spear": {
+      "id": "vayu_spear",
+      "shape": "spear",
+      "element": "vayu",
+      "title": "Vayu Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7edaf5d30401f9604b78e9a95eafe66441e1f9836a65b8069daac8e33111bf72"
+    },
+    "magma_spear": {
+      "id": "magma_spear",
+      "shape": "spear",
+      "element": "magma",
+      "title": "Magma Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a986fdd8b192361973f7b1c4e75d0f4140d010bcbe6cad2624bb6a3d28bdd57a"
+    },
+    "mudmire_spear": {
+      "id": "mudmire_spear",
+      "shape": "spear",
+      "element": "mudmire",
+      "title": "Mudmire Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2a69a9fef88357df41b9a737df7ec33c64daaf2cb0a7ebe386f6f11b7e263472"
+    },
+    "dust_spear": {
+      "id": "dust_spear",
+      "shape": "spear",
+      "element": "dust",
+      "title": "Dust Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "3e1cbbfcbca69b0842e94a23179ab03b118e554e670c409e44af3ff9572abc6c"
+    },
+    "permafrost_spear": {
+      "id": "permafrost_spear",
+      "shape": "spear",
+      "element": "permafrost",
+      "title": "Permafrost Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2de2e3d6cbb6cca16375bf759984e84b78654c573af41e79d76e096e136f7c1e"
+    },
+    "magnet_spear": {
+      "id": "magnet_spear",
+      "shape": "spear",
+      "element": "magnet",
+      "title": "Magnet Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "29cc9ce65f186b5c2daa01dbf9b30f41a926f455e8b9477c8c0315bda18ea6bd"
+    },
+    "mist_spear": {
+      "id": "mist_spear",
+      "shape": "spear",
+      "element": "mist",
+      "title": "Mist Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "146910843cf43218f6ff5cdd95bc85e2534448e94e4a4b93e61b2d176f3b1452"
+    },
+    "hail_spear": {
+      "id": "hail_spear",
+      "shape": "spear",
+      "element": "hail",
+      "title": "Hail Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "f6690aa96b2347cc7d0c7e95a10f3161868a2bc79c35428b31c7f23eb61f9ac9"
+    },
+    "monsoon_spear": {
+      "id": "monsoon_spear",
+      "shape": "spear",
+      "element": "monsoon",
+      "title": "Monsoon Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a8fc1c50e133a99cf857d40194c5f838b01d7e039b8e6af36ca0e59459092330"
+    },
+    "shockstream_spear": {
+      "id": "shockstream_spear",
+      "shape": "spear",
+      "element": "shockstream",
+      "title": "Shockstream Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "344c457725a19e756f7bbe34b12c295153d11ff17a9c8c6e4a5592f37cca0508"
+    },
+    "thunderstorm_spear": {
+      "id": "thunderstorm_spear",
+      "shape": "spear",
+      "element": "thunderstorm",
+      "title": "Thunderstorm Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c1e5461bf971b3ee5243cdf58146e0a4a1bfb942dcc1efcb3ef020717c35b12d"
+    },
+    "heatwave_spear": {
+      "id": "heatwave_spear",
+      "shape": "spear",
+      "element": "heatwave",
+      "title": "Heatwave Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "679ea1a3cc1167eafc84dca97510c01fdbc17a7143b9fda7282e7ffe0a1f7cee"
+    },
+    "chillgale_spear": {
+      "id": "chillgale_spear",
+      "shape": "spear",
+      "element": "chillgale",
+      "title": "Chillgale Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "763eed0a1b9ae34ac78269c796df8c98cb3992b48b51cc3803a392efe197c6b9"
+    },
+    "plasma_spear": {
+      "id": "plasma_spear",
+      "shape": "spear",
+      "element": "plasma",
+      "title": "Plasma Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "caf02b22eb20a8f865363aa6a053bd61e86bddf77432a4a92d3e0b9181a90da5"
+    },
+    "scald_spear": {
+      "id": "scald_spear",
+      "shape": "spear",
+      "element": "scald",
+      "title": "Scald Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "f4eb6f42c5cbb73fd0ba55867f813e29fb3a3f5ea01dd6fabc8752acb44f136a"
+    },
+    "frostvolt_spear": {
+      "id": "frostvolt_spear",
+      "shape": "spear",
+      "element": "frostvolt",
+      "title": "Frostvolt Spear",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c833eb340032d91a8fbbaf290ba26e751390368609e2adc165b0509f8d3a4685"
+    },
+    "fire_axe": {
+      "id": "fire_axe",
+      "shape": "axe",
+      "element": "fire",
+      "title": "Fire Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fa46294fc266222528b354e08dc6e10552a4db1a89c7586320a54312c2f4e8da"
+    },
+    "ice_axe": {
+      "id": "ice_axe",
+      "shape": "axe",
+      "element": "ice",
+      "title": "Ice Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "1f31f4cc2327bdaa11a05fc4b128ff51d05ea7a0726a03885787de5141dad1b2"
+    },
+    "lightning_axe": {
+      "id": "lightning_axe",
+      "shape": "axe",
+      "element": "lightning",
+      "title": "Lightning Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e8cd6cc62425c33aeeed43c9260f0700570fb5539f232a0cef6dd893d689d774"
+    },
+    "earth_axe": {
+      "id": "earth_axe",
+      "shape": "axe",
+      "element": "earth",
+      "title": "Earth Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "89223ca19b8a7b1bd2cf50c404c9db0be546dc86c9e228703f83f92adbb81dff"
+    },
+    "water_axe": {
+      "id": "water_axe",
+      "shape": "axe",
+      "element": "water",
+      "title": "Water Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a2f4515ca357e505fdc9dd35663b460d51db3e209bd50112f3ed84cb911e60b6"
+    },
+    "wind_axe": {
+      "id": "wind_axe",
+      "shape": "axe",
+      "element": "wind",
+      "title": "Wind Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "069d77535f3d9cb27394d6c893d8ac31f44b224a0e9dd7185f01c7fe00ed3b40"
+    },
+    "akki_axe": {
+      "id": "akki_axe",
+      "shape": "axe",
+      "element": "akki",
+      "title": "Akki Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2e083f4b68fe1dbd912cc5e09dc22a8c5db7bf453cba49bf32e1745c55cf39ee"
+    },
+    "heman_axe": {
+      "id": "heman_axe",
+      "shape": "axe",
+      "element": "heman",
+      "title": "Heman Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "f5a8b4320c9de41715ca94957d04b805d7685dd7b095228c5f9c5105b95cf61a"
+    },
+    "asani_axe": {
+      "id": "asani_axe",
+      "shape": "axe",
+      "element": "asani",
+      "title": "Asani Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7ec5d8c9cd378899479902d279757e09a7a74e20c8b76e10383d364c59c8c1cc"
+    },
+    "pathaphi_axe": {
+      "id": "pathaphi_axe",
+      "shape": "axe",
+      "element": "pathaphi",
+      "title": "Pathaphi Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c1366b140235919073049cfaa938876cfea9eff9f8ad87a89e0d7ed5701a7afc"
+    },
+    "wari_axe": {
+      "id": "wari_axe",
+      "shape": "axe",
+      "element": "wari",
+      "title": "Wari Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "648a7e5aaa631e01177f108f1eec03be8f9ac774b031c0df4895f06b1e974680"
+    },
+    "vayu_axe": {
+      "id": "vayu_axe",
+      "shape": "axe",
+      "element": "vayu",
+      "title": "Vayu Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "8ae922a927764de07a0fcca37f7725e34a693ee4766706113fc39b3064c5821d"
+    },
+    "magma_axe": {
+      "id": "magma_axe",
+      "shape": "axe",
+      "element": "magma",
+      "title": "Magma Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "dc615ae596f80c5894e47099f80275410848105f9c0feef27d16776cba636dd5"
+    },
+    "mudmire_axe": {
+      "id": "mudmire_axe",
+      "shape": "axe",
+      "element": "mudmire",
+      "title": "Mudmire Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "00366a3b1a6475291bd509e4f9954e2b0a46cfca882eb870eee0b5f921e2f030"
+    },
+    "dust_axe": {
+      "id": "dust_axe",
+      "shape": "axe",
+      "element": "dust",
+      "title": "Dust Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b1de9fcf269c7367f83a5a204702587608f3a65689a03c2c522e2e7dc95978e2"
+    },
+    "permafrost_axe": {
+      "id": "permafrost_axe",
+      "shape": "axe",
+      "element": "permafrost",
+      "title": "Permafrost Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "578faa61507077799d00cc05a6a54f4bfa7a03ed48f8c2be9fb5f7810efadfc1"
+    },
+    "magnet_axe": {
+      "id": "magnet_axe",
+      "shape": "axe",
+      "element": "magnet",
+      "title": "Magnet Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5abaa81d4e9747d057c4f0b07b441b3551fd57f5cb8099fa756fbb8a2c92da9e"
+    },
+    "mist_axe": {
+      "id": "mist_axe",
+      "shape": "axe",
+      "element": "mist",
+      "title": "Mist Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "ef24df17b728bccaa613db7f10237c81426ce7eb832210a693cf8305d08fcc1b"
+    },
+    "hail_axe": {
+      "id": "hail_axe",
+      "shape": "axe",
+      "element": "hail",
+      "title": "Hail Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "3dc6680c72dc61e06c7adebf13b44ee3dc42ac59061b202ee949c7e42d87842a"
+    },
+    "monsoon_axe": {
+      "id": "monsoon_axe",
+      "shape": "axe",
+      "element": "monsoon",
+      "title": "Monsoon Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c4ab46c437a677e87a0556eb9df91be432f7112d13a43ca7d61d5d2352e69cf2"
+    },
+    "shockstream_axe": {
+      "id": "shockstream_axe",
+      "shape": "axe",
+      "element": "shockstream",
+      "title": "Shockstream Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "0139127d5cf947082a04e23a55a0357f56a467adebd0b43513904090ec01a463"
+    },
+    "thunderstorm_axe": {
+      "id": "thunderstorm_axe",
+      "shape": "axe",
+      "element": "thunderstorm",
+      "title": "Thunderstorm Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fbd16e23e55786d5040435213f536107f07d43bec75832d852a32cb5007bef4a"
+    },
+    "heatwave_axe": {
+      "id": "heatwave_axe",
+      "shape": "axe",
+      "element": "heatwave",
+      "title": "Heatwave Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "f67510bdbf55f37778375ae011d4e5df65fc4c3e7271c7d706a3b7306dc89e5a"
+    },
+    "chillgale_axe": {
+      "id": "chillgale_axe",
+      "shape": "axe",
+      "element": "chillgale",
+      "title": "Chillgale Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "4099370bffcca1bcc3e6bb5b427c698a812f8f7f917e84e3ee3059bed33b0f1b"
+    },
+    "plasma_axe": {
+      "id": "plasma_axe",
+      "shape": "axe",
+      "element": "plasma",
+      "title": "Plasma Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "11a7e6ae832c764904a1ed32f8d8cb960f6c3aac9ef20e7276dff0e9b3dd7ab1"
+    },
+    "scald_axe": {
+      "id": "scald_axe",
+      "shape": "axe",
+      "element": "scald",
+      "title": "Scald Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "807746177eae3a4031a8157b65e3f8b49c34d8d03cc12873648e598144ae1663"
+    },
+    "frostvolt_axe": {
+      "id": "frostvolt_axe",
+      "shape": "axe",
+      "element": "frostvolt",
+      "title": "Frostvolt Axe",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "ac960ce67515b8269e5b5c27486282455c18d9e1d32bc97015a8c94b03889dab"
+    },
+    "fire_chakram": {
+      "id": "fire_chakram",
+      "shape": "chakram",
+      "element": "fire",
+      "title": "Fire Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b85668473d8c2b2c56ea12b05c43812c80707af12b49c9a7f2f6891f59b20b7d"
+    },
+    "ice_chakram": {
+      "id": "ice_chakram",
+      "shape": "chakram",
+      "element": "ice",
+      "title": "Ice Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "6c77b1a326eb85adac2cc91c9410ab00cfdf05349516acef63447e8eaf9350dc"
+    },
+    "lightning_chakram": {
+      "id": "lightning_chakram",
+      "shape": "chakram",
+      "element": "lightning",
+      "title": "Lightning Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "4319009d60cf23b0252a53d2018566dd1aeabcb0d16684fc5565a9148ca91cae"
+    },
+    "earth_chakram": {
+      "id": "earth_chakram",
+      "shape": "chakram",
+      "element": "earth",
+      "title": "Earth Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "35ce57a864ec39cd9c9938629f4f514b3ce240067480c7b15b76d7201564c89a"
+    },
+    "water_chakram": {
+      "id": "water_chakram",
+      "shape": "chakram",
+      "element": "water",
+      "title": "Water Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "727101e7af143859a4e84021557d1c5e4e57202243c8fdc4926e6cdac61e2e96"
+    },
+    "wind_chakram": {
+      "id": "wind_chakram",
+      "shape": "chakram",
+      "element": "wind",
+      "title": "Wind Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5770a5653bf5a2806a6431ef3ff7a3da2f5f9c914821f96fdccfd6f692881c78"
+    },
+    "akki_chakram": {
+      "id": "akki_chakram",
+      "shape": "chakram",
+      "element": "akki",
+      "title": "Akki Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "86b0302bfd70cff169489c882e0563e87548037e01bed73ef346ad3440413540"
+    },
+    "heman_chakram": {
+      "id": "heman_chakram",
+      "shape": "chakram",
+      "element": "heman",
+      "title": "Heman Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "afe6ef796a105c55d137662659059331411fcbb270f906484e89bc9466b95d15"
+    },
+    "asani_chakram": {
+      "id": "asani_chakram",
+      "shape": "chakram",
+      "element": "asani",
+      "title": "Asani Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "53edf0c5b468cff9a275f9617f177b61d28db9b7dd678b0859a2fd578f93e548"
+    },
+    "pathaphi_chakram": {
+      "id": "pathaphi_chakram",
+      "shape": "chakram",
+      "element": "pathaphi",
+      "title": "Pathaphi Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "4b05e985bcb4dd8edd671e88e2a40aea830c5690841e538a14e6cd74d1915280"
+    },
+    "wari_chakram": {
+      "id": "wari_chakram",
+      "shape": "chakram",
+      "element": "wari",
+      "title": "Wari Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "6766f5dc41778705c1a440803a7cd2e8f63dcab6df27c44295d626205ba933a3"
+    },
+    "vayu_chakram": {
+      "id": "vayu_chakram",
+      "shape": "chakram",
+      "element": "vayu",
+      "title": "Vayu Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2977cddde767c6c578bdf59e10a7dd70ad331e37c0b1945582122694142d02dc"
+    },
+    "magma_chakram": {
+      "id": "magma_chakram",
+      "shape": "chakram",
+      "element": "magma",
+      "title": "Magma Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fbfe74843ead240ff1a859c9c6d81130bc95437e0b208b4953562026274b589b"
+    },
+    "mudmire_chakram": {
+      "id": "mudmire_chakram",
+      "shape": "chakram",
+      "element": "mudmire",
+      "title": "Mudmire Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a3642666bdc2ab1e61ee795f553223ff16ca592a6dbb0779805a585e593edb42"
+    },
+    "dust_chakram": {
+      "id": "dust_chakram",
+      "shape": "chakram",
+      "element": "dust",
+      "title": "Dust Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e0a81d3c9d830fac4decc2d852cb5dc26472344bf8157a7b59dcd1fbd64f1d60"
+    },
+    "permafrost_chakram": {
+      "id": "permafrost_chakram",
+      "shape": "chakram",
+      "element": "permafrost",
+      "title": "Permafrost Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "f12bf2fb7e7361da2f07f10b1a08ff57d267c548a2c8fd53ae6d5034cada5bb2"
+    },
+    "magnet_chakram": {
+      "id": "magnet_chakram",
+      "shape": "chakram",
+      "element": "magnet",
+      "title": "Magnet Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "025beccde309485f3fe67d12d9eefe3465bfa0560b88371f3b3233571c26c8c6"
+    },
+    "mist_chakram": {
+      "id": "mist_chakram",
+      "shape": "chakram",
+      "element": "mist",
+      "title": "Mist Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fd92d850d2c351924816c2cbce0f4878d82f31cbf2146117008550023af684ca"
+    },
+    "hail_chakram": {
+      "id": "hail_chakram",
+      "shape": "chakram",
+      "element": "hail",
+      "title": "Hail Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2e35f10b15a5024de98249eabd6e0cbcdc99b8b3f4fed1b1968983c378cd8820"
+    },
+    "monsoon_chakram": {
+      "id": "monsoon_chakram",
+      "shape": "chakram",
+      "element": "monsoon",
+      "title": "Monsoon Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "4b5344e43767facbf93d2169d736a424bf35545ec336bfaf764e1d970bb3a0a3"
+    },
+    "shockstream_chakram": {
+      "id": "shockstream_chakram",
+      "shape": "chakram",
+      "element": "shockstream",
+      "title": "Shockstream Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7ac477a12099fdb2e36b5c3017106bfa04dec2f64783cb99eb785cb5106bd2cd"
+    },
+    "thunderstorm_chakram": {
+      "id": "thunderstorm_chakram",
+      "shape": "chakram",
+      "element": "thunderstorm",
+      "title": "Thunderstorm Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "1022dc36eca063f5fd072fcbfb09d13e436ef24b9b2a13175c996c2a7632c648"
+    },
+    "heatwave_chakram": {
+      "id": "heatwave_chakram",
+      "shape": "chakram",
+      "element": "heatwave",
+      "title": "Heatwave Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c307a79f38563ef24113815422a110b3665cf09da91bcb20711a25dacb744bdc"
+    },
+    "chillgale_chakram": {
+      "id": "chillgale_chakram",
+      "shape": "chakram",
+      "element": "chillgale",
+      "title": "Chillgale Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "1e45375955cb7fc19174343292c22ebaf278d73b10d4e8fb4cc0a78dc1601cca"
+    },
+    "plasma_chakram": {
+      "id": "plasma_chakram",
+      "shape": "chakram",
+      "element": "plasma",
+      "title": "Plasma Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b02a0b16c5f1019d5ffb895132c0367aeb16f32661e531f83b3439b505825d24"
+    },
+    "scald_chakram": {
+      "id": "scald_chakram",
+      "shape": "chakram",
+      "element": "scald",
+      "title": "Scald Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "0163ffe16f5e3aff67c12f2c416ec3dd9d9e0d4aafa535e1940cdf67f9d97a8d"
+    },
+    "frostvolt_chakram": {
+      "id": "frostvolt_chakram",
+      "shape": "chakram",
+      "element": "frostvolt",
+      "title": "Frostvolt Chakram",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c4e0bd0664bd56138bb4cbbb488490634ea38bb6eacf31506f6b861b82f36056"
+    },
+    "fire_beam": {
+      "id": "fire_beam",
+      "shape": "beam",
+      "element": "fire",
+      "title": "Fire Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e56de75696a02f3025d1ae596ea0a399277304018df323db16f4b7f4eea5a8b7"
+    },
+    "ice_beam": {
+      "id": "ice_beam",
+      "shape": "beam",
+      "element": "ice",
+      "title": "Ice Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "693346b74af10eda7d0acd77ac354a7248c55b907bffba348a13dea77db91bbb"
+    },
+    "lightning_beam": {
+      "id": "lightning_beam",
+      "shape": "beam",
+      "element": "lightning",
+      "title": "Lightning Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b669fb68747c294e4b6ad6ce944b8bacae6f17fb90194559099b338d6dda564d"
+    },
+    "earth_beam": {
+      "id": "earth_beam",
+      "shape": "beam",
+      "element": "earth",
+      "title": "Earth Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b3a8a2c73ab15961311b337a325f13dacf22345ad1e2dfff02f737ddeb9d0042"
+    },
+    "water_beam": {
+      "id": "water_beam",
+      "shape": "beam",
+      "element": "water",
+      "title": "Water Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "eb1e75feeff679f963e182e5e1f9d45e5ce014b295f291d7864a05cf05b6a43f"
+    },
+    "wind_beam": {
+      "id": "wind_beam",
+      "shape": "beam",
+      "element": "wind",
+      "title": "Wind Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "44894bb788f11424504eadcd24c1d02d1e2d5a3e5c902fdcacec224c696a820a"
+    },
+    "akki_beam": {
+      "id": "akki_beam",
+      "shape": "beam",
+      "element": "akki",
+      "title": "Akki Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "968929941204e0b73330e8700700691030d614404cdc4af9ee0ba8a82cde71be"
+    },
+    "heman_beam": {
+      "id": "heman_beam",
+      "shape": "beam",
+      "element": "heman",
+      "title": "Heman Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "1533bdeffabf85ac7d16b5cea05fe7328a58af68f2ae7a76ef16c71396a42073"
+    },
+    "asani_beam": {
+      "id": "asani_beam",
+      "shape": "beam",
+      "element": "asani",
+      "title": "Asani Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "6ce42b3cfc4b88e56e82182a7964b999d6742cec1bcdb4b73caf10efea4d45c0"
+    },
+    "pathaphi_beam": {
+      "id": "pathaphi_beam",
+      "shape": "beam",
+      "element": "pathaphi",
+      "title": "Pathaphi Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "97b8dc4008cdc4b0061c7314ab91e7d1dac1492c92dbe18079cc04dba854bfbe"
+    },
+    "wari_beam": {
+      "id": "wari_beam",
+      "shape": "beam",
+      "element": "wari",
+      "title": "Wari Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "09c832eb0c6b7a7f8dc10c14c64f55f4bf5104dfb2f45c36aa3e9dfc5f707efc"
+    },
+    "vayu_beam": {
+      "id": "vayu_beam",
+      "shape": "beam",
+      "element": "vayu",
+      "title": "Vayu Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "46f3c39357d22490bb22bb15a3c7983cc52e5075819b42888bc92597b67646d8"
+    },
+    "magma_beam": {
+      "id": "magma_beam",
+      "shape": "beam",
+      "element": "magma",
+      "title": "Magma Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "410152d7bf4a979b61a51206b7d8c64bf09bf754b2120b6a49e94b42686348f4"
+    },
+    "mudmire_beam": {
+      "id": "mudmire_beam",
+      "shape": "beam",
+      "element": "mudmire",
+      "title": "Mudmire Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "48ddccf0a3bbbf6666a4c81d98d4c3e6a4b4b438944212efd9f78ee6f46addc7"
+    },
+    "dust_beam": {
+      "id": "dust_beam",
+      "shape": "beam",
+      "element": "dust",
+      "title": "Dust Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "80f5bd2b95c898187a890d3d91804cb6dfacb8d4b855e9cba298898c4c811647"
+    },
+    "permafrost_beam": {
+      "id": "permafrost_beam",
+      "shape": "beam",
+      "element": "permafrost",
+      "title": "Permafrost Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "54e546f4a09a78e6d7c515771327c8badae54d281a0c4ef1c0eb5a5ba749ab4e"
+    },
+    "magnet_beam": {
+      "id": "magnet_beam",
+      "shape": "beam",
+      "element": "magnet",
+      "title": "Magnet Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "39d96bd8e451222ccc159a19a1cb3e19513e8c1f183cfb180de2ee4447c4b47a"
+    },
+    "mist_beam": {
+      "id": "mist_beam",
+      "shape": "beam",
+      "element": "mist",
+      "title": "Mist Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "51321ad9f684c8812da33cb803d8c7adb57620bf5426bbf56d5a82379891f295"
+    },
+    "hail_beam": {
+      "id": "hail_beam",
+      "shape": "beam",
+      "element": "hail",
+      "title": "Hail Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "890f47aac2c409c2856b8594a8d74fe979939972707cc053e28516f045757d8a"
+    },
+    "monsoon_beam": {
+      "id": "monsoon_beam",
+      "shape": "beam",
+      "element": "monsoon",
+      "title": "Monsoon Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c3eaab51c4b274166e4c3fc630ee14b7269d8a7c4d723acb0b729828e92bce5b"
+    },
+    "shockstream_beam": {
+      "id": "shockstream_beam",
+      "shape": "beam",
+      "element": "shockstream",
+      "title": "Shockstream Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "eaf42098102fdcaef50b349f52011ae703b34201eec52d835e99461ac1c9a6d9"
+    },
+    "thunderstorm_beam": {
+      "id": "thunderstorm_beam",
+      "shape": "beam",
+      "element": "thunderstorm",
+      "title": "Thunderstorm Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2857126ad854c94c564a1f1873e29af2c1bfc798f1d7da7990db33f36294da28"
+    },
+    "heatwave_beam": {
+      "id": "heatwave_beam",
+      "shape": "beam",
+      "element": "heatwave",
+      "title": "Heatwave Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "6f5c451d5a5a25281a7a620c86ecdcc535333f2bfc919b590551349e8d7cc378"
+    },
+    "chillgale_beam": {
+      "id": "chillgale_beam",
+      "shape": "beam",
+      "element": "chillgale",
+      "title": "Chillgale Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "97d116e02de94a6b5f8df6c405e80106db3adf177f020465d08e3fd9fe4fda55"
+    },
+    "plasma_beam": {
+      "id": "plasma_beam",
+      "shape": "beam",
+      "element": "plasma",
+      "title": "Plasma Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "58d74305e847dc2233f6dd0c68823195cce762df71d6a78ffa5ca7c4f3f31ef2"
+    },
+    "scald_beam": {
+      "id": "scald_beam",
+      "shape": "beam",
+      "element": "scald",
+      "title": "Scald Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "1352254ec09116879cdb13966d988002fdb27b16435ae689ed8e0eb0d4bc3c2c"
+    },
+    "frostvolt_beam": {
+      "id": "frostvolt_beam",
+      "shape": "beam",
+      "element": "frostvolt",
+      "title": "Frostvolt Beam",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "ec3d3007bfea1e103cb3f49fa3c51c8e7161dc95d64c95cc1d24fd7675d78902"
+    },
+    "fire_wave": {
+      "id": "fire_wave",
+      "shape": "wave",
+      "element": "fire",
+      "title": "Fire Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "4d3406b8fbaa37740cb0a1ce65eceb33b27ec9d4a754a039e4e6f00038faa2fc"
+    },
+    "ice_wave": {
+      "id": "ice_wave",
+      "shape": "wave",
+      "element": "ice",
+      "title": "Ice Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7807539a459290c3292e903371dab5c5e6bf2370bf0181d2510d1cc1e3a95bb6"
+    },
+    "lightning_wave": {
+      "id": "lightning_wave",
+      "shape": "wave",
+      "element": "lightning",
+      "title": "Lightning Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2ebfd16bf380d78e1c6b606e91d65f96bab8d8e7bf82ca5c920d47b57dc567a7"
+    },
+    "earth_wave": {
+      "id": "earth_wave",
+      "shape": "wave",
+      "element": "earth",
+      "title": "Earth Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b903f247ea02f471e3b363f0f4855cfd6579773961a961202be4099812ffe71e"
+    },
+    "water_wave": {
+      "id": "water_wave",
+      "shape": "wave",
+      "element": "water",
+      "title": "Water Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "58b98284b2b334824826c515c72de1c0a5398bb1e9fb6dc8810ceb55f98acf3e"
+    },
+    "wind_wave": {
+      "id": "wind_wave",
+      "shape": "wave",
+      "element": "wind",
+      "title": "Wind Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e8f8049ed130bd464bf827e02205f42af0683621c88009e2e43953fd7823e739"
+    },
+    "akki_wave": {
+      "id": "akki_wave",
+      "shape": "wave",
+      "element": "akki",
+      "title": "Akki Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "73827625faf2534c4f37db5cf59cc042d257656b3c288e4b8aea8b69918d493d"
+    },
+    "heman_wave": {
+      "id": "heman_wave",
+      "shape": "wave",
+      "element": "heman",
+      "title": "Heman Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "afdf439782344d6a9a08bd48f8fce6c1495de54a9c42c724f9dca1a0dc0eeafc"
+    },
+    "asani_wave": {
+      "id": "asani_wave",
+      "shape": "wave",
+      "element": "asani",
+      "title": "Asani Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "9e0eacb7cf6a1c7d9042f400401fa719a8c1bd1856610922406bf9300b1b4d05"
+    },
+    "pathaphi_wave": {
+      "id": "pathaphi_wave",
+      "shape": "wave",
+      "element": "pathaphi",
+      "title": "Pathaphi Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e184c557ad1c1e86e04a633fab3d333260e9f408cad795790406255a73d49678"
+    },
+    "wari_wave": {
+      "id": "wari_wave",
+      "shape": "wave",
+      "element": "wari",
+      "title": "Wari Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "bfd35715fb9f21a6d6fed77cf931f9776760f10af00d12f4db380fc414cb96b7"
+    },
+    "vayu_wave": {
+      "id": "vayu_wave",
+      "shape": "wave",
+      "element": "vayu",
+      "title": "Vayu Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fd9d4661ad6a2bfdcb8221f5af012a084c7f5584d30e1a1e26cf191c2982ddab"
+    },
+    "magma_wave": {
+      "id": "magma_wave",
+      "shape": "wave",
+      "element": "magma",
+      "title": "Magma Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "8c053c7db33af22fa4f70caf6cc287b99e1da8b72871fce7718623ca58fb084d"
+    },
+    "mudmire_wave": {
+      "id": "mudmire_wave",
+      "shape": "wave",
+      "element": "mudmire",
+      "title": "Mudmire Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b59226a9b08d10eeb20ec62d1d62da30d29ebd39cb80af6a1d54de435320972c"
+    },
+    "dust_wave": {
+      "id": "dust_wave",
+      "shape": "wave",
+      "element": "dust",
+      "title": "Dust Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "6002fbda866d964df14db23403345fee87229fa499a3e5c4b587c34e2be753cf"
+    },
+    "permafrost_wave": {
+      "id": "permafrost_wave",
+      "shape": "wave",
+      "element": "permafrost",
+      "title": "Permafrost Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "aa8b0190986fe335a0dcbde53e4cf2efdbc6dd0f058e4b7180020f1029b3a8f9"
+    },
+    "magnet_wave": {
+      "id": "magnet_wave",
+      "shape": "wave",
+      "element": "magnet",
+      "title": "Magnet Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5033dc3d93775024d90dbf7e657d47f38b566d1cbdb2998326d0cb4b33d97b9b"
+    },
+    "mist_wave": {
+      "id": "mist_wave",
+      "shape": "wave",
+      "element": "mist",
+      "title": "Mist Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "58b49fbbdd70e4d7c53ef929a28d52d48aec72ca91fb9df265a28a707a923096"
+    },
+    "hail_wave": {
+      "id": "hail_wave",
+      "shape": "wave",
+      "element": "hail",
+      "title": "Hail Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "61f21e6369f9fd4a5670e8c6d29080ff6ce32c41a7856dae038966ccc1167780"
+    },
+    "monsoon_wave": {
+      "id": "monsoon_wave",
+      "shape": "wave",
+      "element": "monsoon",
+      "title": "Monsoon Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "50920b06820149f9f24d2757b56ab2d75717024b95932a03f4b29791ca84bd01"
+    },
+    "shockstream_wave": {
+      "id": "shockstream_wave",
+      "shape": "wave",
+      "element": "shockstream",
+      "title": "Shockstream Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a9905955fad72cc9d94c36a9fb9f8722820867dd1afa7ef4a7a1869abf1f83f0"
+    },
+    "thunderstorm_wave": {
+      "id": "thunderstorm_wave",
+      "shape": "wave",
+      "element": "thunderstorm",
+      "title": "Thunderstorm Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "e3afb755308e0b089472d7e2be53e0f58bae217fa871a44b5272d12fe8ad44c7"
+    },
+    "heatwave_wave": {
+      "id": "heatwave_wave",
+      "shape": "wave",
+      "element": "heatwave",
+      "title": "Heatwave Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c7b1c4ac56c8218e771ded8f5f0403dfa9e9ce6cc7643621a167a58dcb4bb654"
+    },
+    "chillgale_wave": {
+      "id": "chillgale_wave",
+      "shape": "wave",
+      "element": "chillgale",
+      "title": "Chillgale Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "52a1b1a2fe0d83a751c0f157b1f693f14b1a7dc3d8065fda787ee1cc4d278de6"
+    },
+    "plasma_wave": {
+      "id": "plasma_wave",
+      "shape": "wave",
+      "element": "plasma",
+      "title": "Plasma Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "68b3d0a6c32950770d62627c83b7295b49c9ac6d0e1e240c2de7e112eaed3a3c"
+    },
+    "scald_wave": {
+      "id": "scald_wave",
+      "shape": "wave",
+      "element": "scald",
+      "title": "Scald Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fe24814ec6239c46b052d6f779c7eae65122121a8d4e49e63d666a743c0070c4"
+    },
+    "frostvolt_wave": {
+      "id": "frostvolt_wave",
+      "shape": "wave",
+      "element": "frostvolt",
+      "title": "Frostvolt Wave",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "0814a286cca25a63ce52c79bf25bc0b049c09a78a239f595e08b33ae7721b271"
+    },
+    "fire_storm": {
+      "id": "fire_storm",
+      "shape": "storm",
+      "element": "fire",
+      "title": "Fire Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "03e633442414c8e75238f8fe9898664f13ccb9fdca1cf8ac898f64d458536719"
+    },
+    "ice_storm": {
+      "id": "ice_storm",
+      "shape": "storm",
+      "element": "ice",
+      "title": "Ice Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "06199dfbf5e0b35d1eaa906e153059338eb65895cfb030a48c82f201e7b6c6dc"
+    },
+    "lightning_storm": {
+      "id": "lightning_storm",
+      "shape": "storm",
+      "element": "lightning",
+      "title": "Lightning Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "18e502040fd2f0cfd6d42ac99989af081115d0f18ec867f9d1c4c3ca886c489a"
+    },
+    "earth_storm": {
+      "id": "earth_storm",
+      "shape": "storm",
+      "element": "earth",
+      "title": "Earth Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b48913d9963afdcbe294878dbc2fb9c81f717aff9f2af4660c991f4c17be1ce6"
+    },
+    "water_storm": {
+      "id": "water_storm",
+      "shape": "storm",
+      "element": "water",
+      "title": "Water Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "33b2013d16fc2ec0a11c21e611656eda75cfdf4b7651a1f2a15497f52f534d18"
+    },
+    "wind_storm": {
+      "id": "wind_storm",
+      "shape": "storm",
+      "element": "wind",
+      "title": "Wind Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c24fa345de52e9ff05c2ffa5a6450c20c6cdfa1b8cad47b7b7d72bc7640e8589"
+    },
+    "akki_storm": {
+      "id": "akki_storm",
+      "shape": "storm",
+      "element": "akki",
+      "title": "Akki Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fa74beb0c7e4c9757492eabb5b4e9bdf76af83114adcf2f8a5769c65fc21b04c"
+    },
+    "heman_storm": {
+      "id": "heman_storm",
+      "shape": "storm",
+      "element": "heman",
+      "title": "Heman Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5a059d823c4f018a6472317e70532a9c2f83d463b35a50fb935addeb0bf58840"
+    },
+    "asani_storm": {
+      "id": "asani_storm",
+      "shape": "storm",
+      "element": "asani",
+      "title": "Asani Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "28017fb7c9bcb099dd8c13bebb9d033b00286a2acf052d1e09cf07bd16b328f8"
+    },
+    "pathaphi_storm": {
+      "id": "pathaphi_storm",
+      "shape": "storm",
+      "element": "pathaphi",
+      "title": "Pathaphi Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "2902c5448da0bd750795845b56dbc8d54bee9cf3fa8b4b1d7d627557568d2ac6"
+    },
+    "wari_storm": {
+      "id": "wari_storm",
+      "shape": "storm",
+      "element": "wari",
+      "title": "Wari Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5344360672eeba9fa09232a0113b89d3fdf2f73c6b00bbe1ea14ee2ea356c922"
+    },
+    "vayu_storm": {
+      "id": "vayu_storm",
+      "shape": "storm",
+      "element": "vayu",
+      "title": "Vayu Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "cd86a0bc1ee05e6a8da94d91c0d61e596e58853b4761243f64203b7210d713fe"
+    },
+    "magma_storm": {
+      "id": "magma_storm",
+      "shape": "storm",
+      "element": "magma",
+      "title": "Magma Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "0b3e6f8b79dc852ed44e6686145e32cb6e45a322bbac2648931efee79631a08c"
+    },
+    "mudmire_storm": {
+      "id": "mudmire_storm",
+      "shape": "storm",
+      "element": "mudmire",
+      "title": "Mudmire Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b58f6f13b5b519d23b696822d134854f7ca843535c4a54b31597ab9991327268"
+    },
+    "dust_storm": {
+      "id": "dust_storm",
+      "shape": "storm",
+      "element": "dust",
+      "title": "Dust Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "32b41b3876180a55f7c8607d549cacfda8e12c25ac357c8a0e216f4b1c2f9115"
+    },
+    "permafrost_storm": {
+      "id": "permafrost_storm",
+      "shape": "storm",
+      "element": "permafrost",
+      "title": "Permafrost Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "116659db8aea551a654abcfaa55736ba441b66036531b2068331539b1fd0ba38"
+    },
+    "magnet_storm": {
+      "id": "magnet_storm",
+      "shape": "storm",
+      "element": "magnet",
+      "title": "Magnet Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a20578f1fa4b18ebe94237e9a363c20f7768803581ec1975a0a53603b5a79514"
+    },
+    "mist_storm": {
+      "id": "mist_storm",
+      "shape": "storm",
+      "element": "mist",
+      "title": "Mist Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "b1fb96f33938d09e27735f88fab6caf93c0d9fb217d936ced491f39371f8ad6a"
+    },
+    "hail_storm": {
+      "id": "hail_storm",
+      "shape": "storm",
+      "element": "hail",
+      "title": "Hail Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "a19d8584d111d68bf1ad62526122d9c68e0791e07fbf80d629137452c3573621"
+    },
+    "monsoon_storm": {
+      "id": "monsoon_storm",
+      "shape": "storm",
+      "element": "monsoon",
+      "title": "Monsoon Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "9149a2021100a69837c6e7ae06f888b402f8d4cd11d59a18ef108d9b32557b74"
+    },
+    "shockstream_storm": {
+      "id": "shockstream_storm",
+      "shape": "storm",
+      "element": "shockstream",
+      "title": "Shockstream Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "fd3c0addf26a1c18b54340bbce63a308ffd5927575b32f1b07a6269751864c54"
+    },
+    "thunderstorm_storm": {
+      "id": "thunderstorm_storm",
+      "shape": "storm",
+      "element": "thunderstorm",
+      "title": "Thunderstorm Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "024bff89017538f3ddb5e191c893672e0849ee988c5c3f63d8a6999db3be3ff6"
+    },
+    "heatwave_storm": {
+      "id": "heatwave_storm",
+      "shape": "storm",
+      "element": "heatwave",
+      "title": "Heatwave Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "cddfba3a57d9674cdef589e93c1bf540b14ec7c672976999f736f941329511e7"
+    },
+    "chillgale_storm": {
+      "id": "chillgale_storm",
+      "shape": "storm",
+      "element": "chillgale",
+      "title": "Chillgale Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "c888bcb57205f3fd13f996684d5da515bc418183dbf8e547c729e00a3847c8fa"
+    },
+    "plasma_storm": {
+      "id": "plasma_storm",
+      "shape": "storm",
+      "element": "plasma",
+      "title": "Plasma Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "7c475243aa644c46bfdc4918bd73d4982edd24826570c4849233a65b684dcfa1"
+    },
+    "scald_storm": {
+      "id": "scald_storm",
+      "shape": "storm",
+      "element": "scald",
+      "title": "Scald Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "5f986b4f13a7b5185a143c4f960737f6029c2c4f0103e47a1af98b6638e9b918"
+    },
+    "frostvolt_storm": {
+      "id": "frostvolt_storm",
+      "shape": "storm",
+      "element": "frostvolt",
+      "title": "Frostvolt Storm",
+      "referenceStatus": "missing",
+      "assets": [],
+      "phaseRows": {},
+      "implementation": "prototype-unreferenced",
+      "overrideSlots": [
+        "geometry",
+        "material",
+        "casting",
+        "projectile",
+        "impact"
+      ],
+      "revision": "bc8ddb2c8fd03a2b22545c8f30b36c3627022b5099fe17d1a2ecc58fa183caba"
+    }
+  },
+  "policy": "exact-id-only; missing references never fall back; original assets are comparison-only"
+}
