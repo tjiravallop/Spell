@@ -102,7 +102,7 @@ export function renderTurnLabel(state) {
     const warn = step >= climaxTurn - 2 && filled;
     return `<i class="turn-pip ${filled ? 'filled' : ''} ${current ? 'current' : ''} ${warn ? 'warn' : ''}"></i>`;
   }).join('') + `<i class="turn-pip climax-pip ${climaxBonus > 0 ? 'active' : turnsUntilClimax === 1 ? 'imminent' : ''}"></i>`;
-  const frequency = state.room >= FLOOR31_START_ROOM ? 'ทุก 2 เทิร์น' : 'ทุกเทิร์น';
+  const frequency = (state.room < 12 || state.room >= FLOOR31_START_ROOM) ? 'ทุก 2 เทิร์น' : 'ทุกเทิร์น';
   let statusText = `ศัตรูคลั่งเทิร์น ${climaxTurn}`;
   let titleText = `เทิร์น ${turn} · ศัตรูเริ่มคลั่งเทิร์น ${climaxTurn} และโจมตีแรงขึ้น 1 หน่วย ${frequency}`;
   if (turnsUntilClimax === 2) {
@@ -111,7 +111,11 @@ export function renderTurnLabel(state) {
     statusText = 'เทิร์นหน้าศัตรูโจมตีแรงขึ้น';
   } else if (climaxBonus > 0) {
     statusText = `ศัตรูคลั่ง +${climaxBonus}`;
-    titleText = `ศัตรูโจมตีแรงขึ้น +${climaxBonus} หน่วย · เพิ่ม +1 ${frequency}`;
+    titleText = (state.room >= 245 && turn >= 22)
+      ? `ศัตรูโจมตีแรงขึ้น +${climaxBonus} หน่วย · เร่งคลั่งอนันตกาล +3/เทิร์น`
+      : (state.room >= 200 && turn >= 20)
+        ? `ศัตรูโจมตีแรงขึ้น +${climaxBonus} หน่วย · เร่งคลั่ง +2 ทุก 2 เทิร์น`
+        : `ศัตรูโจมตีแรงขึ้น +${climaxBonus} หน่วย · เพิ่ม +1 ${frequency}`;
   }
   if (ascendedTurn) {
     statusText = 'จุติ +10 · ร่ายฟรี';
@@ -973,7 +977,11 @@ export function renderForecast({ state, words, busy }, parsed, forecast, knownSp
     ? `บัพธาตุ ${s.buffApplied.families.map(f => ELEMENT_LABELS[f] ?? f).join('+')} +${s.buffApplied.pct}%${s.buffApplied.pierce ? ` เจาะ+${s.buffApplied.pierce}` : ''} (${s.buffApplied.turns} เทิร์น)`
     : '';
   const details = [
-    s.ascended ? 'จุติ · การ์ด +10 · ใช้ 0 มานา' : `ใช้ ${s.cost} มานา`,
+    (s.ascended && isAscensionActive(state))
+      ? 'จุติ · การ์ด +10 · ใช้ 0 มานา'
+      : state.permanentAscensionFree
+        ? `จุติถาวร · การ์ด +10 · ใช้ ${s.cost} มานา (ลด 50%)`
+        : `ใช้ ${s.cost} มานา`,
     s.lightPenalty ? `เบา · พลัง −${s.lightPenalty}%${s.lightPierce ? ` · เจาะเกราะ +${s.lightPierce}` : ''}` : '',
     s.manaRestored ? `เติมมานา +${s.manaRestored}` : '',
     s.manaRefunded ? `คืนมานา +${s.manaRefunded}` : '',

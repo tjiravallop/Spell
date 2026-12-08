@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WORDS, CREATURE_WORDS, CREATURE_STATS, FUSION_COMPONENTS, SECOND_TIER_ELEMENTS, parseSpell } from '../src/words.js';
-import { createRun, createEnemy, enterRoom, enterSanctuary, updateSanctuaryLoadout, revisitRoom, FLOOR5_START_ROOM, makeRewards, chooseReward, equipWords, getRewardPoolForRoom, getCardSecondaryEffect, hasCardSecondaryUpgrade, battleSpellCost, drawCards } from '../src/run.js';
+import { createRun, createEnemy, enterRoom, enterSanctuary, updateSanctuaryLoadout, revisitRoom, FLOOR5_START_ROOM, FLOOR100_BOSS_ROOM, makeRewards, chooseReward, equipWords, getRewardPoolForRoom, getCardSecondaryEffect, hasCardSecondaryUpgrade, battleSpellCost, drawCards } from '../src/run.js';
 import { simulateTurn } from '../src/combat.js';
 import { validateRun, saveRun, loadRun, SAVE_KEY } from '../src/save.js';
 import { Battlefield } from '../src/render.js';
@@ -690,7 +690,7 @@ test('Summon starter reward unlocks the pair and the loaded deck keeps access to
   assert.ok(next.state.player.hand.every(w => state.player.words.includes(w)));
 });
 
-test('Summon strike applies one tower bonus without mutating the input target', () => {
+test('Summon strike does not double-apply tower bonus without mutating the input target', () => {
   const state = createRun('summon-scaling', false, ['summon', 'dog']);
   state.room = 75;
   state.player.words = ['shot', 'fire', 'ice', 'summon', 'dog'];
@@ -701,8 +701,8 @@ test('Summon strike applies one tower bonus without mutating the input target', 
   const before = structuredClone(state);
   const next = simulateTurn(state, 'guard', state.enemies[0].id);
   assert.deepEqual(state, before);
-  assert.equal(next.events.find(event => event.type === 'summon_strike').amount, 15);
-  assert.equal(next.state.enemies[0].hp, 45);
+  assert.equal(next.events.find(event => event.type === 'summon_strike').amount, 12);
+  assert.equal(next.state.enemies[0].hp, 48);
 });
 
 test('Summon hits absorb a ward layer and leave an opening against a renewable ward', () => {
@@ -725,7 +725,7 @@ test('A lethal single hit triggers the first counter before the summon breaks', 
   const state = createRun('summon-lethal', false, ['summon', 'golem']);
   state.player.words = ['shot', 'fire', 'ice', 'summon', 'golem'];
   state.player.hand = ['summon', 'golem', 'fire'];
-  state.turn = 49;
+  state.turn = 70;
   state.enemies = [{ ...createEnemy('striker'), hp: 100, maxHp: 100 }];
   const result = simulateTurn(state, ['summon', 'golem', 'fire']);
   const types = result.events.map(event => event.type);
@@ -742,7 +742,7 @@ test('Turtle break creates a persistent shield that survives saving and reloadin
   state.player.words = ['shot', 'fire', 'ice', 'summon', 'turtle'];
   enterRoom(state);
   state.player.hand = ['summon', 'turtle'];
-  state.turn = 32;
+  state.turn = 50;
   const result = simulateTurn(state, ['summon', 'turtle']);
   assert.equal(result.state.player.summon, undefined);
   assert.deepEqual(result.state.player.shield.layers, [6, 8]);
@@ -1021,7 +1021,7 @@ test('Regression: Enemy attack VFX targets summon (x=88) without triggering play
     imageSmoothingEnabled: false,
     fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1, font: '', textAlign: '',
     fillRect: noop, clearRect: noop, drawImage: noop, save: noop, restore: noop, translate: noop,
-    beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, fill: noop, arc: noop, ellipse: noop,
+    beginPath: noop, closePath: noop, moveTo: noop, lineTo: noop, stroke: noop, fill: noop, arc: noop, ellipse: noop,
     fillText: noop, strokeText: noop, measureText: () => ({ width: 20 }),
   };
   const stubCanvas = { width: 320, height: 180, id: 'test-canvas', getContext: () => ctx };
@@ -1166,7 +1166,7 @@ test('Regression: Spear merges front+back targets into one continuous piercing p
     imageSmoothingEnabled: false,
     fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1, font: '', textAlign: '',
     fillRect: noop, clearRect: noop, drawImage: noop, save: noop, restore: noop, translate: noop,
-    beginPath: noop, moveTo: noop, lineTo: noop, stroke: noop, fill: noop, arc: noop, ellipse: noop,
+    beginPath: noop, closePath: noop, moveTo: noop, lineTo: noop, stroke: noop, fill: noop, arc: noop, ellipse: noop,
     fillText: noop, strokeText: noop, measureText: () => ({ width: 20 }),
   };
   const stubCanvas = { width: 320, height: 180, id: 'test-canvas', getContext: () => ctx };
@@ -1283,6 +1283,65 @@ test('Regression: Real-time mana preview, immediate deduction on cast, refund, a
     if (prevDoc === undefined) delete globalThis.document;
     else globalThis.document = prevDoc;
   }
+});
+
+test('Phase 6 regression: summon rarity-monotonic scaling at F100 (dragon > epic > turtle) and Epic dust grants Earth tempo block', () => {
+  const f100Summon = cid => {
+    const s = createRun(`p6-f100-${cid}`, true);
+    s.room = FLOOR100_BOSS_ROOM;
+    s.phase = 'battle';
+    s.player.words = ['summon', cid];
+    s.player.hand = ['summon', cid];
+    s.player.mana = 30;
+    s.player.maxMana = 30;
+    s.enemies = [{ ...createEnemy('striker'), hp: 5000, maxHp: 5000 }];
+    const res = simulateTurn(s, ['summon', cid], 'enemy-0');
+    assert.equal(res.ok, true);
+    return res.state.player.summon;
+  };
+
+  const turtle = f100Summon('turtle');
+  const hydra = f100Summon('hydra');
+  const behemoth = f100Summon('behemoth');
+  const dragon = f100Summon('dragon');
+
+  assert.ok(dragon.maxHp > behemoth.maxHp && behemoth.maxHp > turtle.maxHp, 'F100 summon HP: Legendary dragon > Epic behemoth > Common turtle');
+  assert.ok(dragon.maxHp > hydra.maxHp && hydra.maxHp > turtle.maxHp, 'F100 summon HP: Legendary dragon > Epic hydra > Common turtle');
+  assert.ok(dragon.strike > behemoth.strike && behemoth.strike > turtle.strike, 'F100 summon strike: Legendary dragon > Epic behemoth > Common turtle');
+  assert.ok(dragon.strike > hydra.strike && hydra.strike > turtle.strike, 'F100 summon strike: Legendary dragon > Epic hydra > Common turtle');
+
+  // Epic dust grants Earth tempo block (8 + lv * 2, scaled by tower bonus)
+  const dust0 = createRun('p6-dust-0', true);
+  dust0.phase = 'battle';
+  dust0.player.words = ['shot', 'dust'];
+  dust0.player.hand = ['shot', 'dust'];
+  dust0.player.mana = 12;
+  dust0.enemies = [{ ...createEnemy('striker'), hp: 100, maxHp: 100 }];
+  const resDust0 = simulateTurn(dust0, ['shot', 'dust'], 'enemy-0');
+  assert.equal(resDust0.ok, true);
+  const dustShield0 = resDust0.events.find(e => e.type === 'shield' && e.element === 'dust');
+  assert.ok(dustShield0, 'dust +0 emits a dust shield event');
+  assert.equal(dustShield0.amount, 8);
+  assert.equal(resDust0.summary.blocked, 3, 'dust +0 tempo block absorbs striker attack (3)');
+
+  const dust5 = createRun('p6-dust-5', true);
+  dust5.phase = 'battle';
+  dust5.player.words = ['shot', 'dust'];
+  dust5.player.hand = ['shot', 'dust'];
+  dust5.player.mana = 12;
+  dust5.player.cardUpgrades = { dust: 5 };
+  dust5.enemies = [
+    { ...createEnemy('ember_imp'), id: 'e0', slot: 3, hp: 100, maxHp: 100 },
+    { ...createEnemy('ember_imp'), id: 'e1', slot: 4, hp: 100, maxHp: 100 },
+  ];
+  const resDust5 = simulateTurn(dust5, ['shot', 'dust'], 'e1');
+  assert.equal(resDust5.ok, true);
+  const dustShield5 = resDust5.events.find(e => e.type === 'shield' && e.element === 'dust');
+  assert.ok(dustShield5, 'dust +5 emits a dust shield event');
+  assert.equal(dustShield5.amount, 18);
+  assert.equal(resDust5.summary.enemyStatus.e1.chill, 8, 'shot dust wall-slam applies +8 Wind Stagger chill to e1, dropping its 5 atk to 0');
+  assert.equal(resDust5.summary.blocked, 5, 'dust +5 tempo block (18) absorbs e0 5-atk cleanly');
+  assert.equal(resDust5.summary.incoming, 0);
 });
 
 

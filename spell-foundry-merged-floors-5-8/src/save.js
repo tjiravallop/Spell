@@ -62,15 +62,16 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const maxShieldLayerHp = 600;
 const shieldEffects = [null, ...ELEMENTS, 'blast', 'akki-blast', 'brace', 'veil'];
 const previousEnemyHp = {
+  ember_overlord: [135],
   gate_weaver: [190],
   mirror_regent: [235],
   seam_warden: [270],
   loom_sovereign: [330],
-  abyss_crawler: [85],
-  hydra_serpent: [75],
-  leviathan_tide: [360],
-  magma_tortoise: [95, 74],
-  cinder_drake: [82, 68],
+  abyss_crawler: [85, 260],
+  hydra_serpent: [75, 220],
+  leviathan_tide: [360, 950],
+  magma_tortoise: [95, 74, 340],
+  cinder_drake: [82, 68, 280],
   volcano_colossus: [580, 380],
   gale_harpy: [88],
   cloud_elemental: [98],
