@@ -122,7 +122,7 @@ function createArcaneCardRenderer({words,creatures,getArt,drawArt,accent,paths,p
  // Arcane circular engraving and facets behind the illustration.
  const rr=Math.min(w*.29,artH*.46);ring(g,mix(spec.bg[0],l,.28),cx,cy,rr,rr);ring(g,mix(spec.bg[0],l,.17),cx,cy,rr+3,rr+3);for(let i=0;i<8;i++){let t=i*Math.PI/4;diamond(g,mix(spec.bg[0],l,.45),cx+Math.cos(t)*rr,cy+Math.sin(t)*rr,1)}
  if(R>=2){for(let i=0;i<4;i++){let t=Math.PI/4+i*Math.PI/2;line(g,mix(spec.bg[0],m,.55),cx,cy,cx+Math.cos(t)*rr,cy+Math.sin(t)*rr)}}
- // Icon compositing occurs after cached frame rendering. 
+ // Icon compositing occurs after cached frame rendering.
  // Engraved nameplate and level plaque: text remains live HTML for readable Thai.
  const ny=h-footer;poly(g,d,[[5,ny+2],[10,ny-1],[w-11,ny-1],[w-6,ny+2],[w-6,h-6],[5,h-6]]);rect(g,spec.bg[0],7,ny+2,w-14,footer-8);rect(g,m,10,ny-1,w-20,1);rect(g,l,Math.floor(cx)-5,ny-1,11,1);
  poly(g,d,[[4,4],[28,4],[31,7],[27,top],[4,top]]);line(g,m,5,top,26,top);line(g,l,5,4,27,4);
